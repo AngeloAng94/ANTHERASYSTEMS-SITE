@@ -42,6 +42,7 @@ export default function TermsOfService() {
           </h1>
           <p className={`text-lg ${textSecondary} max-w-2xl`}>{t("terms.subtitle")}</p>
           <p className={`mt-4 text-sm ${textSecondary}`}>{t("terms.updated")}</p>
+          <p className="mt-3 text-xs font-mono text-[#f59e0b]">{t("terms.owner.todo")}</p>
         </div>
       </section>
 
