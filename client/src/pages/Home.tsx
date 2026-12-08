@@ -20,28 +20,56 @@ const GOVERNAI_LOGO = "https://files.manuscdn.com/user_upload_by_module/session_
 function Counter({ target, suffix = "" }: { target: string; suffix?: string }) {
   const [count, setCount] = useState(0);
   const ref = useRef<HTMLDivElement>(null);
+  const startedRef = useRef(false);
   const num = parseInt(target.replace(/\D/g, ""));
 
   useEffect(() => {
+    const start = () => {
+      if (startedRef.current) return;
+      startedRef.current = true;
+      let startTime = 0;
+      const duration = 1500;
+      const step = (timestamp: number) => {
+        if (!startTime) startTime = timestamp;
+        const progress = Math.min((timestamp - startTime) / duration, 1);
+        setCount(Math.floor(progress * num));
+        if (progress < 1) requestAnimationFrame(step);
+        else setCount(num);
+      };
+      requestAnimationFrame(step);
+    };
+
+    const el = ref.current;
+    if (!el) return;
+    // If the section is already visible, start right away instead of
+    // waiting for the observer; otherwise the counter can stay at 0.
+    if (el.getBoundingClientRect().top < window.innerHeight) {
+      start();
+      return;
+    }
+    if (typeof IntersectionObserver === "undefined") {
+      setCount(num);
+      return;
+    }
     const observer = new IntersectionObserver(
       ([entry]) => {
         if (entry.isIntersecting) {
-          let start = 0;
-          const duration = 1500;
-          const step = (timestamp: number) => {
-            if (!start) start = timestamp;
-            const progress = Math.min((timestamp - start) / duration, 1);
-            setCount(Math.floor(progress * num));
-            if (progress < 1) requestAnimationFrame(step);
-          };
-          requestAnimationFrame(step);
+          start();
           observer.disconnect();
         }
       },
-      { threshold: 0.5 }
+      { threshold: 0.2 }
     );
-    if (ref.current) observer.observe(ref.current);
-    return () => observer.disconnect();
+    observer.observe(el);
+    // Safety net: never leave the counter stuck at 0 (e.g. observer
+    // never fires in some browsers/crawlers).
+    const fallback = window.setTimeout(() => {
+      if (!startedRef.current) start();
+    }, 2500);
+    return () => {
+      observer.disconnect();
+      window.clearTimeout(fallback);
+    };
   }, [num]);
 
   return (
