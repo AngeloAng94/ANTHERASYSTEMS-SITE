@@ -112,7 +112,7 @@ export default function Home() {
       <section className="relative min-h-screen flex items-center overflow-hidden" onMouseMove={handleMouseMove}>
         <motion.div className="absolute inset-0" style={{ x: bgX, y: bgY, scale: 1.1 }}>
           <img src={HERO_BG} alt="" className="w-full h-full object-cover" />
-          <div className={`absolute inset-0 ${isDark ? "bg-gradient-to-b from-[#020617]/70 via-[#020617]/50 to-[#020617]" : "bg-gradient-to-b from-white/70 via-white/50 to-white"}`} />
+          <div className={`absolute inset-0 ${isDark ? "bg-gradient-to-b from-[#020617]/70 via-[#020617]/50 to-[#020617]" : "bg-gradient-to-b from-white/90 via-white/75 to-white"}`} />
         </motion.div>
 
         <div className="container relative z-10 pt-32 pb-20">
@@ -125,7 +125,7 @@ export default function Home() {
             </motion.div>
 
             <motion.p initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8, delay: 0.4 }}
-              className={`text-lg md:text-xl leading-relaxed max-w-2xl mb-10 ${textSecondary}`}>
+              className={`text-lg md:text-xl leading-relaxed max-w-2xl mb-10 font-medium ${isDark ? "text-[#94a3b8]" : "text-[#334155]"}`}>
               {t("home.hero.desc")}
             </motion.p>
 
@@ -134,13 +134,13 @@ export default function Home() {
               <Link href="/powerleave" className="btn-gradient px-8 py-3.5 rounded-lg font-display font-semibold text-sm inline-block">
                 {t("home.hero.cta1")}
               </Link>
-              <Link href="/govern-ai" className="px-8 py-3.5 rounded-lg font-display font-semibold text-sm border border-[#3b82f6]/40 text-[#3b82f6] hover:bg-[#3b82f6]/10 transition-colors inline-block">
+              <Link href="/govern-ai" className="px-8 py-3.5 rounded-lg font-display font-semibold text-sm border border-[#3b82f6]/40 text-[#2563eb] bg-white/70 hover:bg-white/90 transition-colors inline-block">
                 {t("home.hero.cta2")}
               </Link>
-              <Link href="/antheralearn" className="px-8 py-3.5 rounded-lg font-display font-semibold text-sm border border-[#06b6d4]/40 text-[#06b6d4] hover:bg-[#06b6d4]/10 transition-colors inline-block">
+              <Link href="/antheralearn" className="px-8 py-3.5 rounded-lg font-display font-semibold text-sm border border-[#06b6d4]/40 text-[#0891b2] bg-white/70 hover:bg-white/90 transition-colors inline-block">
                 {t("home.hero.cta3")}
               </Link>
-              <Link href="/agent-aier" className="px-8 py-3.5 rounded-lg font-display font-semibold text-sm border border-[#10b981]/40 text-[#10b981] hover:bg-[#10b981]/10 transition-colors inline-block">
+              <Link href="/agent-aier" className="px-8 py-3.5 rounded-lg font-display font-semibold text-sm border border-[#10b981]/40 text-[#059669] bg-white/70 hover:bg-white/90 transition-colors inline-block">
                 {t("home.hero.cta4")}
               </Link>
             </motion.div>
@@ -154,7 +154,7 @@ export default function Home() {
               ].map((badge) => (
                 <span key={badge.label}
                   className={`inline-flex items-center gap-2 px-4 py-2 rounded-full text-xs font-medium border ${
-                    isDark ? "bg-white/[0.05] border-white/[0.08] text-[#94a3b8]" : "bg-black/[0.03] border-black/[0.08] text-[#64748b]"
+                    isDark ? "bg-white/[0.05] border-white/[0.08] text-[#94a3b8]" : "bg-white/70 border-black/[0.08] text-[#475569]"
                   }`}>
                   <span>{badge.icon}</span>{badge.label}
                 </span>
