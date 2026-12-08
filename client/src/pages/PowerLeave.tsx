@@ -188,8 +188,9 @@ export default function PowerLeave() {
             </AnimatedSection>
 
             <AnimatedSection delay={0.4}>
-              <div
-                className="inline-flex items-center gap-3 px-4 py-2.5 rounded-lg text-xs"
+              <Link
+                href="/contact"
+                className="inline-flex items-center gap-3 px-4 py-2.5 rounded-lg text-xs font-display font-semibold text-[#3b82f6] hover:bg-[#3b82f6]/10 transition-colors"
                 style={{
                   background: isDark ? "rgba(2,6,23,0.6)" : "rgba(255,255,255,0.8)",
                   border: isDark
@@ -197,21 +198,8 @@ export default function PowerLeave() {
                     : "1px solid rgba(59,130,246,0.2)",
                 }}
               >
-                <span
-                  className={`font-mono-brand tracking-wider ${
-                    isDark ? "text-[#94a3b8]" : "text-[#64748b]"
-                  }`}
-                >
-                  {t("pl.hero.demo")}:
-                </span>
-                <code
-                  className={`font-mono-brand font-semibold ${
-                    isDark ? "text-white" : "text-[#0f172a]"
-                  }`}
-                >
-                  {t("pl.hero.democreds")}
-                </code>
-              </div>
+                {t("pl.hero.demo.request")}
+              </Link>
             </AnimatedSection>
           </div>
         </div>

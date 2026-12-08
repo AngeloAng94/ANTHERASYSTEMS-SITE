@@ -3,6 +3,7 @@
  * Design: Atmospheric Dark Elegance | i18n + theme aware
  */
 import { useState } from "react";
+import { Link } from "wouter";
 import { Mail, MapPin, Clock } from "lucide-react";
 import { toast } from "sonner";
 import AnimatedSection from "@/components/AnimatedSection";
@@ -31,6 +32,7 @@ export default function Contact() {
     company: "",
     interest: "",
     message: "",
+    privacyConsent: false,
   });
 
   const [submitted, setSubmitted] = useState(false);
@@ -41,6 +43,10 @@ export default function Contact() {
       toast.error(t("contact.form.error"));
       return;
     }
+    if (!formData.privacyConsent) {
+      toast.error(t("contact.form.privacy.error"));
+      return;
+    }
 
     try {
       const response = await fetch("/", {
@@ -49,6 +55,7 @@ export default function Contact() {
         body: new URLSearchParams({
           "form-name": "contact",
           ...formData,
+          privacyConsent: formData.privacyConsent ? "yes" : "no",
         }).toString(),
       });
 
@@ -114,7 +121,7 @@ export default function Contact() {
                     <button
                       onClick={() => {
                         setSubmitted(false);
-                        setFormData({ name: "", email: "", company: "", interest: "", message: "" });
+                        setFormData({ name: "", email: "", company: "", interest: "", message: "", privacyConsent: false });
                       }}
                       className="mt-6 text-[#3b82f6] font-display font-semibold text-sm hover:underline"
                     >
@@ -190,6 +197,7 @@ export default function Contact() {
                           <option value="" style={{ background: selectBg }}>{t("contact.form.interest.ph")}</option>
                           <option value="powerleave" style={{ background: selectBg }}>PowerLeave</option>
                           <option value="governai" style={{ background: selectBg }}>GOVERN.AI</option>
+                          <option value="antheralearn" style={{ background: selectBg }}>AntheraLearn</option>
                           <option value="agent-aier" style={{ background: selectBg }}>agentAIer</option>
                           <option value="other" style={{ background: selectBg }}>{t("contact.form.interest.other")}</option>
                         </select>
@@ -208,6 +216,23 @@ export default function Contact() {
                         placeholder={t("contact.form.message.ph")}
                         required
                       />
+                    </div>
+                    <div className="flex items-start gap-3">
+                      <input
+                        type="checkbox"
+                        name="privacy-consent"
+                        checked={formData.privacyConsent}
+                        onChange={(e) => setFormData({ ...formData, privacyConsent: e.target.checked })}
+                        className="mt-1 h-4 w-4 shrink-0 accent-[#3b82f6]"
+                        required
+                      />
+                      <label className={`text-sm leading-relaxed ${textSecondary}`}>
+                        {t("contact.form.privacy").split("Privacy Policy")[0]}
+                        <Link href="/privacy-policy" className="text-[#3b82f6] hover:underline">
+                          Privacy Policy
+                        </Link>
+                        {t("contact.form.privacy").split("Privacy Policy")[1]} *
+                      </label>
                     </div>
                     <button
                       type="submit"

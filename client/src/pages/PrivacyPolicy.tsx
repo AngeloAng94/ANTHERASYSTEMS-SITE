@@ -40,6 +40,7 @@ export default function PrivacyPolicy() {
           </h1>
           <p className={`text-lg ${textSecondary} max-w-2xl`}>{t("privacy.subtitle")}</p>
           <p className={`mt-4 text-sm ${textSecondary}`}>{t("privacy.updated")}</p>
+          <p className="mt-3 text-xs font-mono text-[#f59e0b]">{t("privacy.owner.todo")}</p>
         </div>
       </section>
 

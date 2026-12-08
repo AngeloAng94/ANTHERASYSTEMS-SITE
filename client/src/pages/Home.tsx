@@ -20,28 +20,56 @@ const GOVERNAI_LOGO = "https://files.manuscdn.com/user_upload_by_module/session_
 function Counter({ target, suffix = "" }: { target: string; suffix?: string }) {
   const [count, setCount] = useState(0);
   const ref = useRef<HTMLDivElement>(null);
+  const startedRef = useRef(false);
   const num = parseInt(target.replace(/\D/g, ""));
 
   useEffect(() => {
+    const start = () => {
+      if (startedRef.current) return;
+      startedRef.current = true;
+      let startTime = 0;
+      const duration = 1500;
+      const step = (timestamp: number) => {
+        if (!startTime) startTime = timestamp;
+        const progress = Math.min((timestamp - startTime) / duration, 1);
+        setCount(Math.floor(progress * num));
+        if (progress < 1) requestAnimationFrame(step);
+        else setCount(num);
+      };
+      requestAnimationFrame(step);
+    };
+
+    const el = ref.current;
+    if (!el) return;
+    // If the section is already visible, start right away instead of
+    // waiting for the observer; otherwise the counter can stay at 0.
+    if (el.getBoundingClientRect().top < window.innerHeight) {
+      start();
+      return;
+    }
+    if (typeof IntersectionObserver === "undefined") {
+      setCount(num);
+      return;
+    }
     const observer = new IntersectionObserver(
       ([entry]) => {
         if (entry.isIntersecting) {
-          let start = 0;
-          const duration = 1500;
-          const step = (timestamp: number) => {
-            if (!start) start = timestamp;
-            const progress = Math.min((timestamp - start) / duration, 1);
-            setCount(Math.floor(progress * num));
-            if (progress < 1) requestAnimationFrame(step);
-          };
-          requestAnimationFrame(step);
+          start();
           observer.disconnect();
         }
       },
-      { threshold: 0.5 }
+      { threshold: 0.2 }
     );
-    if (ref.current) observer.observe(ref.current);
-    return () => observer.disconnect();
+    observer.observe(el);
+    // Safety net: never leave the counter stuck at 0 (e.g. observer
+    // never fires in some browsers/crawlers).
+    const fallback = window.setTimeout(() => {
+      if (!startedRef.current) start();
+    }, 2500);
+    return () => {
+      observer.disconnect();
+      window.clearTimeout(fallback);
+    };
   }, [num]);
 
   return (
@@ -84,7 +112,7 @@ export default function Home() {
       <section className="relative min-h-screen flex items-center overflow-hidden" onMouseMove={handleMouseMove}>
         <motion.div className="absolute inset-0" style={{ x: bgX, y: bgY, scale: 1.1 }}>
           <img src={HERO_BG} alt="" className="w-full h-full object-cover" />
-          <div className={`absolute inset-0 ${isDark ? "bg-gradient-to-b from-[#020617]/70 via-[#020617]/50 to-[#020617]" : "bg-gradient-to-b from-white/70 via-white/50 to-white"}`} />
+          <div className={`absolute inset-0 ${isDark ? "bg-gradient-to-b from-[#020617]/70 via-[#020617]/50 to-[#020617]" : "bg-gradient-to-b from-white/90 via-white/75 to-white"}`} />
         </motion.div>
 
         <div className="container relative z-10 pt-32 pb-20">
@@ -97,7 +125,7 @@ export default function Home() {
             </motion.div>
 
             <motion.p initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8, delay: 0.4 }}
-              className={`text-lg md:text-xl leading-relaxed max-w-2xl mb-10 ${textSecondary}`}>
+              className={`text-lg md:text-xl leading-relaxed max-w-2xl mb-10 font-medium ${isDark ? "text-[#94a3b8]" : "text-[#334155]"}`}>
               {t("home.hero.desc")}
             </motion.p>
 
@@ -106,13 +134,13 @@ export default function Home() {
               <Link href="/powerleave" className="btn-gradient px-8 py-3.5 rounded-lg font-display font-semibold text-sm inline-block">
                 {t("home.hero.cta1")}
               </Link>
-              <Link href="/govern-ai" className="px-8 py-3.5 rounded-lg font-display font-semibold text-sm border border-[#3b82f6]/40 text-[#3b82f6] hover:bg-[#3b82f6]/10 transition-colors inline-block">
+              <Link href="/govern-ai" className="px-8 py-3.5 rounded-lg font-display font-semibold text-sm border border-[#3b82f6]/40 text-[#2563eb] bg-white/70 hover:bg-white/90 transition-colors inline-block">
                 {t("home.hero.cta2")}
               </Link>
-              <Link href="/antheralearn" className="px-8 py-3.5 rounded-lg font-display font-semibold text-sm border border-[#06b6d4]/40 text-[#06b6d4] hover:bg-[#06b6d4]/10 transition-colors inline-block">
+              <Link href="/antheralearn" className="px-8 py-3.5 rounded-lg font-display font-semibold text-sm border border-[#06b6d4]/40 text-[#0891b2] bg-white/70 hover:bg-white/90 transition-colors inline-block">
                 {t("home.hero.cta3")}
               </Link>
-              <Link href="/agent-aier" className="px-8 py-3.5 rounded-lg font-display font-semibold text-sm border border-[#10b981]/40 text-[#10b981] hover:bg-[#10b981]/10 transition-colors inline-block">
+              <Link href="/agent-aier" className="px-8 py-3.5 rounded-lg font-display font-semibold text-sm border border-[#10b981]/40 text-[#059669] bg-white/70 hover:bg-white/90 transition-colors inline-block">
                 {t("home.hero.cta4")}
               </Link>
             </motion.div>
@@ -126,7 +154,7 @@ export default function Home() {
               ].map((badge) => (
                 <span key={badge.label}
                   className={`inline-flex items-center gap-2 px-4 py-2 rounded-full text-xs font-medium border ${
-                    isDark ? "bg-white/[0.05] border-white/[0.08] text-[#94a3b8]" : "bg-black/[0.03] border-black/[0.08] text-[#64748b]"
+                    isDark ? "bg-white/[0.05] border-white/[0.08] text-[#94a3b8]" : "bg-white/70 border-black/[0.08] text-[#475569]"
                   }`}>
                   <span>{badge.icon}</span>{badge.label}
                 </span>
