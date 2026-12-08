@@ -4,6 +4,7 @@
  */
 
 import { Link } from "wouter";
+import { toast } from "sonner";
 import { Database, Shield, FileText, CheckSquare, MessageSquare, Globe } from "lucide-react";
 import AnimatedSection, { StaggerContainer, StaggerItem } from "@/components/AnimatedSection";
 import ProductLogo from "@/components/ProductLogo";
@@ -95,6 +96,10 @@ export default function GovernAI() {
                   style={{ background: 'linear-gradient(135deg, #6366f1, #8b5cf6)' }}>
                   {t("gov.hero.cta1")}
                 </Link>
+                <button className="px-8 py-3.5 rounded-lg font-display font-semibold text-sm border border-[#6366f1]/40 text-[#6366f1] hover:bg-[#6366f1]/10 transition-colors"
+                  onClick={() => toast(t("gov.docs.toast"))}>
+                  {t("gov.hero.cta2")}
+                </button>
               </div>
             </AnimatedSection>
           </div>
