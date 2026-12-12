@@ -96,7 +96,11 @@ export default function GovernAI() {
                 <a href="https://governai-web.onrender.com" target="_blank" rel="noopener noreferrer" className="px-8 py-3.5 rounded-lg font-display font-semibold text-sm border border-[#6366f1]/40 text-[#6366f1] hover:bg-[#6366f1]/10 transition-colors">
                   {t("gov.hero.cta2")}
                 </a>
+                <a href="https://governai-demo-web.onrender.com" target="_blank" rel="noopener noreferrer" className="px-8 py-3.5 rounded-lg font-display font-bold text-sm inline-block text-white border border-[#06b6d4]/60 hover:opacity-90 transition-opacity" style={{ background: 'linear-gradient(135deg, #0891b2, #2563eb)' }}>
+                  {t("gov.hero.ctaDemo")}
+                </a>
               </div>
+              <p className={`text-sm mt-4 ${textSecondary}`}>{t("gov.hero.demoNote")}</p>
             </AnimatedSection>
           </div>
         </div>
