@@ -1,7 +1,7 @@
 /*
  * ANTHERA PowerLeave — Product Page
  * Accent: #3b82f6 (blue) | i18n + theme aware
- * Aligned with live product: https://company-leave-app.preview.emergentagent.com/
+ * Aligned with live product: https://powerleave-web.onrender.com
  */
 
 import { Link } from "wouter";
@@ -19,17 +19,14 @@ import ProductLogo from "@/components/ProductLogo";
 import { useTheme } from "@/contexts/ThemeContext";
 import { useLanguage } from "@/contexts/LanguageContext";
 
-const HERO_BG = "https://files.manuscdn.com/user_upload_by_module/session_file/106888006/BozZNfDvMwFIILLH.png";
-const POWERLEAVE_LOGO = "https://files.manuscdn.com/user_upload_by_module/session_file/106888006/bPlrXnwRZvOYpPUR.png";
-
-const APP_REGISTER = "https://company-leave-app.preview.static.emergentagent.com/#/register";
-const APP_LOGIN = "https://company-leave-app.preview.static.emergentagent.com/#/login";
+const APP_REGISTER = "https://powerleave-web.onrender.com";
+const APP_LOGIN = "https://powerleave-web.onrender.com";
 
 const techStack = [
   "React 18",
   "FastAPI (Python)",
   "MongoDB",
-  "JWT + Google Auth",
+  "Auth JWT",
   "Multi-tenant",
   "GitHub Actions",
 ];
@@ -93,9 +90,9 @@ export default function PowerLeave() {
         t("pl.pricing.pro.f4"),
       ],
       cta: t("pl.pricing.pro.cta"),
-      href: APP_REGISTER,
+      href: "/contact",
       highlighted: true,
-      external: true,
+      external: false,
     },
     {
       name: t("pl.pricing.ent.name"),
@@ -119,8 +116,7 @@ export default function PowerLeave() {
     <div>
       {/* ── HERO ── */}
       <section className="relative min-h-[85vh] flex items-center overflow-hidden">
-        <div className="absolute inset-0">
-          <img src={HERO_BG} alt="" className="w-full h-full object-cover" />
+        <div className="absolute inset-0" style={{ background: "linear-gradient(135deg, #070A16 0%, #0E1428 55%, rgba(59,130,246,0.35) 100%)" }}>
           <div
             className={`absolute inset-0 ${
               isDark
@@ -138,7 +134,7 @@ export default function PowerLeave() {
                   src="/products/powerleave.svg"
                   alt="PowerLeave"
                   className="h-12 w-auto rounded-lg"
-                  fallback={<img src={POWERLEAVE_LOGO} alt="PowerLeave" className="h-12 w-auto rounded-lg" />}
+                  fallback={<span className="font-display font-bold text-lg text-[#3b82f6]">PowerLeave</span>}
                 />
                 <span className="font-mono-brand text-[11px] tracking-wider text-[#3b82f6] bg-[#3b82f6]/10 px-3 py-1.5 rounded-md border border-[#3b82f6]/20">
                   ANTHERA POWERLEAVE
