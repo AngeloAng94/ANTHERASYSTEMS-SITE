@@ -14,7 +14,7 @@ import { useTheme } from "@/contexts/ThemeContext";
 import { useLanguage } from "@/contexts/LanguageContext";
 
 const HERO_BG = "https://files.manuscdn.com/user_upload_by_module/session_file/106888006/rHFGsEppoiDGtDMc.png";
-const POWERLEAVE_LOGO = "https://files.manuscdn.com/user_upload_by_module/session_file/106888006/bPlrXnwRZvOYpPUR.png";
+const POWERLEAVE_LOGO = "/products/powerleave.svg";
 const GOVERNAI_LOGO = "https://files.manuscdn.com/user_upload_by_module/session_file/106888006/BUWqAlpijMFoFFyR.png";
 
 function Counter({ target, suffix = "" }: { target: string; suffix?: string }) {
