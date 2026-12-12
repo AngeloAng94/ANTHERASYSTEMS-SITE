@@ -4,17 +4,13 @@
  */
 
 import { Link } from "wouter";
-import { toast } from "sonner";
 import { Database, Shield, FileText, CheckSquare, MessageSquare, Globe } from "lucide-react";
 import AnimatedSection, { StaggerContainer, StaggerItem } from "@/components/AnimatedSection";
 import ProductLogo from "@/components/ProductLogo";
 import { useTheme } from "@/contexts/ThemeContext";
 import { useLanguage } from "@/contexts/LanguageContext";
 
-const HERO_BG = "https://files.manuscdn.com/user_upload_by_module/session_file/106888006/AiGnuuMbSbUOTIwJ.png";
-const GOVERNAI_LOGO = "https://files.manuscdn.com/user_upload_by_module/session_file/106888006/BUWqAlpijMFoFFyR.png";
-
-const techStack = ["FastAPI (Python)", "React", "MongoDB", "OpenAI GPT", "EU-first Architecture", "25/25 API Tests"];
+const techStack = ["FastAPI (Python)", "React", "MongoDB", "EU-first Architecture", "Audit export CSV/PDF"];
 
 export default function GovernAI() {
   const { theme } = useTheme();
@@ -45,8 +41,8 @@ export default function GovernAI() {
   ];
 
   const plans = [
-    { name: "Pro", desc: t("gov.pricing.pro"), price: t("pl.pricing.tbd"), highlighted: false },
-    { name: "Business", desc: t("gov.pricing.business"), price: t("pl.pricing.tbd"), highlighted: true },
+    { name: "Pro", desc: t("gov.pricing.pro"), price: t("pl.pricing.contact"), highlighted: false },
+    { name: "Business", desc: t("gov.pricing.business"), price: t("pl.pricing.contact"), highlighted: true },
     { name: "Enterprise", desc: t("gov.pricing.enterprise"), price: t("pl.pricing.contact"), highlighted: false },
   ];
 
@@ -56,9 +52,10 @@ export default function GovernAI() {
     <div>
       {/* ── HERO ── */}
       <section className="relative min-h-[85vh] flex items-center overflow-hidden">
-        <div className="absolute inset-0">
-          <img src={HERO_BG} alt="" className="w-full h-full object-cover" />
-          <div className={`absolute inset-0 ${isDark ? "bg-gradient-to-b from-[#020617]/80 via-[#020617]/60 to-[#020617]" : "bg-gradient-to-b from-white/80 via-white/60 to-white"}`} />
+        <div className="absolute inset-0" aria-hidden="true">
+          <div className="absolute inset-0" style={{ background: isDark
+            ? "radial-gradient(ellipse 80% 60% at 70% 20%, rgba(59,130,246,0.35), transparent 60%), radial-gradient(ellipse 60% 50% at 20% 80%, rgba(34,211,238,0.18), transparent 60%), linear-gradient(160deg, #0E1428 0%, #070A16 100%)"
+            : "radial-gradient(ellipse 80% 60% at 70% 20%, rgba(59,130,246,0.18), transparent 60%), radial-gradient(ellipse 60% 50% at 20% 80%, rgba(34,211,238,0.12), transparent 60%), linear-gradient(160deg, #f8fafc 0%, #eef4fb 100%)" }} />
         </div>
 
         <div className="container relative z-10 pt-32 pb-20">
@@ -69,7 +66,7 @@ export default function GovernAI() {
                   src="/products/govern-ai.svg"
                   alt="GOVERN.AI"
                   className="h-12 w-auto rounded-lg"
-                  fallback={<img src={GOVERNAI_LOGO} alt="GOVERN.AI" className="h-12 w-auto rounded-lg" />}
+                  fallback={<span className={`font-display font-bold text-xl ${textPrimary}`}>GOVERN.AI</span>}
                 />
                 <span className="font-mono-brand text-[11px] tracking-wider text-[#6366f1] bg-[#6366f1]/10 px-3 py-1.5 rounded-md border border-[#6366f1]/20">
                   ANTHERA GOVERN.AI
@@ -96,10 +93,9 @@ export default function GovernAI() {
                   style={{ background: 'linear-gradient(135deg, #6366f1, #8b5cf6)' }}>
                   {t("gov.hero.cta1")}
                 </Link>
-                <button className="px-8 py-3.5 rounded-lg font-display font-semibold text-sm border border-[#6366f1]/40 text-[#6366f1] hover:bg-[#6366f1]/10 transition-colors"
-                  onClick={() => toast(t("gov.docs.toast"))}>
+                <a href="https://governai-web.onrender.com" target="_blank" rel="noopener noreferrer" className="px-8 py-3.5 rounded-lg font-display font-semibold text-sm border border-[#6366f1]/40 text-[#6366f1] hover:bg-[#6366f1]/10 transition-colors">
                   {t("gov.hero.cta2")}
-                </button>
+                </a>
               </div>
             </AnimatedSection>
           </div>
@@ -198,7 +194,7 @@ export default function GovernAI() {
                   <Link href="/contact" className={`px-6 py-3 rounded-lg font-display font-semibold text-sm block ${
                     plan.highlighted ? "text-white" : "border border-[#6366f1]/40 text-[#6366f1] hover:bg-[#6366f1]/10 transition-colors"
                   }`} style={plan.highlighted ? { background: 'linear-gradient(135deg, #6366f1, #8b5cf6)' } : {}}>
-                    {plan.price === t("pl.pricing.contact") ? t("pl.pricing.contact") : t("gov.pricing.start")}
+                    {t("pl.pricing.contact")}
                   </Link>
                 </div>
               </StaggerItem>
