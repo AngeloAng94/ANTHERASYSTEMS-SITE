@@ -133,7 +133,7 @@ function ProductCard({ p, isDark, textPrimary, textSecondary }: { p: Product; is
       {/* Logo above the title: wide logos (GOVERN.AI) can never collide with the name */}
       <div className="mt-5 mb-4 flex flex-col items-start gap-3 min-w-0">
         <div className="h-12 max-w-full flex items-center">
-          <ProductLogo src={p.logo} alt={p.logoAlt} className="h-12 w-auto max-w-full object-contain rounded-lg" fallback={p.fallback} />
+          <ProductLogo key={p.logo} src={p.logo} alt={p.logoAlt} className="h-12 w-auto max-w-full object-contain rounded-lg" fallback={p.fallback} />
         </div>
         <h3 className={`font-display font-bold text-xl leading-tight break-words max-w-full ${textPrimary}`}>{p.name}</h3>
       </div>
@@ -233,7 +233,8 @@ export default function Home() {
       desc: t("home.products.aa.desc"),
       cta: t("home.products.aa.cta"),
       stack: ["Claude AI", "FastAPI", "React", "No-code"],
-      logo: "/products/agent-aier.svg",
+      // Angelo's official logo: light wordmark on dark themes, navy wordmark on light themes
+      logo: isDark ? "/products/agent-aier.svg" : "/products/agent-aier-light.svg",
       logoAlt: "agentAIer",
       fallback: (
         <span
