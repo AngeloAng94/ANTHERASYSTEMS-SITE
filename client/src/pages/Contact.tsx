@@ -7,18 +7,22 @@ import { Link } from "wouter";
 import { Mail, MapPin, Clock } from "lucide-react";
 import { toast } from "sonner";
 import AnimatedSection from "@/components/AnimatedSection";
+import { PageHeroBackdrop } from "@/components/PageHero";
 import { useTheme } from "@/contexts/ThemeContext";
 import { useLanguage } from "@/contexts/LanguageContext";
 
-const HERO_BG = "https://files.manuscdn.com/user_upload_by_module/session_file/106888006/vTmdwLhjlkhRYAhg.png";
 
 export default function Contact() {
   const { theme } = useTheme();
   const { t } = useLanguage();
   const isDark = theme === "dark";
-  const bg2 = isDark ? "#0f172a" : "#f1f5f9";
+  const bg2 = isDark ? "rgba(255,255,255,0.018)" : "rgba(241,245,249,0.7)";
   const textPrimary = isDark ? "text-white" : "text-[#0f172a]";
   const textSecondary = isDark ? "text-[#94a3b8]" : "text-[#64748b]";
+  // Page header: always dark, like the home hero (readable in both themes)
+  const heroDark = true;
+  const heroText = "text-white";
+  const heroMuted = "text-[#AEBBD3]";
 
   const inputClasses = isDark
     ? "w-full px-4 py-3 rounded-lg bg-white/[0.04] border border-white/[0.08] text-white text-sm placeholder-[#64748b] focus:border-[#3b82f6]/50 focus:outline-none focus:ring-1 focus:ring-[#3b82f6]/30 transition-colors"
@@ -36,6 +40,8 @@ export default function Contact() {
   });
 
   const [submitted, setSubmitted] = useState(false);
+  // Show the consent as invalid only after a submit attempt, never on first view.
+  const [consentError, setConsentError] = useState(false);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -44,6 +50,7 @@ export default function Contact() {
       return;
     }
     if (!formData.privacyConsent) {
+      setConsentError(true);
       toast.error(t("contact.form.privacy.error"));
       return;
     }
@@ -77,22 +84,20 @@ export default function Contact() {
   };
 
   return (
-    <div>
+    <div style={{ ["--pc" as string]: "47 130 224" }}>
       {/* ── HERO ── */}
-      <section className="relative min-h-[50vh] flex items-center overflow-hidden">
-        <div className="absolute inset-0">
-          <img src={HERO_BG} alt="" className="w-full h-full object-cover" />
-          <div className={`absolute inset-0 ${isDark ? "bg-gradient-to-b from-[#020617]/80 via-[#020617]/60 to-[#020617]" : "bg-gradient-to-b from-white/80 via-white/60 to-white"}`} />
-        </div>
-        <div className="container relative z-10 pt-32 pb-16">
+      <section data-ambient-cover className="page-hero relative isolate min-h-[50vh] flex items-center overflow-hidden">
+        <PageHeroBackdrop accent="brand" />
+
+        <div className="container relative z-10 pt-28 md:pt-32 pb-16">
           <div className="max-w-4xl">
             <AnimatedSection>
-              <h1 className={`font-display font-bold text-4xl sm:text-5xl md:text-6xl leading-[1.1] mb-6 ${textPrimary}`}>
+              <h1 className={`font-display font-bold text-4xl sm:text-5xl md:text-6xl leading-[1.1] mb-6 ${heroText}`}>
                 {t("contact.hero.title")}
               </h1>
             </AnimatedSection>
             <AnimatedSection delay={0.15}>
-              <p className={`text-lg md:text-xl leading-relaxed max-w-2xl ${textSecondary}`}>
+              <p className={`text-lg md:text-xl leading-relaxed max-w-2xl ${heroMuted}`}>
                 {t("contact.hero.desc")}
               </p>
             </AnimatedSection>
@@ -106,7 +111,7 @@ export default function Contact() {
           <div className="grid grid-cols-1 lg:grid-cols-5 gap-12 max-w-6xl mx-auto">
             {/* Form */}
             <AnimatedSection className="lg:col-span-3" direction="left">
-              <div className="glass-card p-8 md:p-10" style={{ background: isDark ? 'rgba(2,6,23,0.9)' : 'rgba(255,255,255,0.9)', border: isDark ? '1px solid rgba(59,130,246,0.3)' : '1px solid rgba(0,0,0,0.1)' }}>
+              <div className="glass-card no-glow p-8 md:p-10" style={{ background: isDark ? 'rgba(2,6,23,0.9)' : 'rgba(255,255,255,0.9)', border: isDark ? '1px solid rgba(59,130,246,0.3)' : '1px solid rgba(0,0,0,0.1)' }}>
                 {submitted ? (
                   <div className="text-center py-16">
                     <div className="w-16 h-16 rounded-full mx-auto mb-6 bg-[#3b82f6]/20 flex items-center justify-center">
@@ -221,12 +226,18 @@ export default function Contact() {
                       <input
                         type="checkbox"
                         name="privacy-consent"
+                        id="privacy-consent"
                         checked={formData.privacyConsent}
-                        onChange={(e) => setFormData({ ...formData, privacyConsent: e.target.checked })}
-                        className="mt-1 h-4 w-4 shrink-0 accent-[#3b82f6]"
-                        required
+                        onChange={(e) => {
+                          setFormData({ ...formData, privacyConsent: e.target.checked });
+                          if (e.target.checked) setConsentError(false);
+                        }}
+                        className={`mt-1 h-4 w-4 shrink-0 accent-[#3b82f6] ${consentError ? "outline outline-2 outline-offset-2 outline-[#f87171]" : ""}`}
+                        aria-required="true"
+                        aria-invalid={consentError || undefined}
+                        aria-describedby={consentError ? "privacy-consent-error" : undefined}
                       />
-                      <label className={`text-sm leading-relaxed ${textSecondary}`}>
+                      <label htmlFor="privacy-consent" className={`text-sm leading-relaxed ${textSecondary}`}>
                         {t("contact.form.privacy").split("Privacy Policy")[0]}
                         <Link href="/privacy-policy" className="text-[#3b82f6] hover:underline">
                           Privacy Policy
@@ -234,6 +245,11 @@ export default function Contact() {
                         {t("contact.form.privacy").split("Privacy Policy")[1]} *
                       </label>
                     </div>
+                    {consentError && (
+                      <p id="privacy-consent-error" role="alert" className="-mt-3 text-xs text-[#f87171]">
+                        {t("contact.form.privacy.error")}
+                      </p>
+                    )}
                     <button
                       type="submit"
                       className="btn-gradient w-full py-3.5 rounded-lg font-display font-semibold text-sm"

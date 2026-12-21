@@ -41,7 +41,12 @@ export default function Navbar() {
   ];
 
   const isActive = (href: string) => location === href;
-  const isDark = theme === "dark";
+  const themeDark = theme === "dark";
+  // Every page opens with a dark header (home hero or page hero): while the
+  // transparent bar sits over it, use the dark-theme colours so links stay
+  // legible in light mode too.
+  const overDarkHero = !scrolled;
+  const isDark = themeDark || overDarkHero;
 
   return (
     <nav
@@ -153,7 +158,7 @@ export default function Navbar() {
             }`}
             aria-label="Toggle theme"
           >
-            {isDark ? <Sun className="w-[18px] h-[18px]" /> : <Moon className="w-[18px] h-[18px]" />}
+            {themeDark ? <Sun className="w-[18px] h-[18px]" /> : <Moon className="w-[18px] h-[18px]" />}
           </button>
 
           {/* Language Toggle */}
@@ -185,7 +190,7 @@ export default function Navbar() {
             }`}
             aria-label="Toggle theme"
           >
-            {isDark ? <Sun className="w-5 h-5" /> : <Moon className="w-5 h-5" />}
+            {themeDark ? <Sun className="w-5 h-5" /> : <Moon className="w-5 h-5" />}
           </button>
 
           <button

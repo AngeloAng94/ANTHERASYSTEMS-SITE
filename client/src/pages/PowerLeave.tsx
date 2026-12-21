@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 import AnimatedSection, { StaggerContainer, StaggerItem } from "@/components/AnimatedSection";
 import ProductLogo from "@/components/ProductLogo";
+import { PageHeroBackdrop, StatusChip } from "@/components/PageHero";
 import { useTheme } from "@/contexts/ThemeContext";
 import { useLanguage } from "@/contexts/LanguageContext";
 
@@ -36,10 +37,14 @@ export default function PowerLeave() {
   const { t } = useLanguage();
   const isDark = theme === "dark";
 
-  const bg1 = isDark ? "#020617" : "#f8fafc";
-  const bg2 = isDark ? "#0f172a" : "#f1f5f9";
+  const bg1 = isDark ? "transparent" : "rgba(248,250,252,0.55)";
+  const bg2 = isDark ? "rgba(255,255,255,0.018)" : "rgba(241,245,249,0.7)";
   const textPrimary = isDark ? "text-white" : "text-[#0f172a]";
   const textSecondary = isDark ? "text-[#94a3b8]" : "text-[#64748b]";
+  // Page header: always dark, like the home hero (readable in both themes)
+  const heroDark = true;
+  const heroText = "text-white";
+  const heroMuted = "text-[#AEBBD3]";
 
   const features = [
     { icon: LayoutDashboard, title: t("pl.f1.title"), desc: t("pl.f1.desc") },
@@ -113,20 +118,12 @@ export default function PowerLeave() {
   ];
 
   return (
-    <div>
+    <div style={{ ["--pc" as string]: "59 130 246" }}>
       {/* ── HERO ── */}
-      <section className="relative min-h-[85vh] flex items-center overflow-hidden">
-        <div className="absolute inset-0" style={{ background: "linear-gradient(135deg, #070A16 0%, #0E1428 55%, rgba(59,130,246,0.35) 100%)" }}>
-          <div
-            className={`absolute inset-0 ${
-              isDark
-                ? "bg-gradient-to-b from-[#020617]/80 via-[#020617]/60 to-[#020617]"
-                : "bg-gradient-to-b from-white/80 via-white/60 to-white"
-            }`}
-          />
-        </div>
+      <section data-ambient-cover className="page-hero relative isolate min-h-[85vh] flex items-center overflow-hidden">
+        <PageHeroBackdrop accent="powerleave" />
 
-        <div className="container relative z-10 pt-32 pb-20">
+        <div className="container relative z-10 pt-28 md:pt-32 pb-20">
           <div className="max-w-4xl">
             <AnimatedSection>
               <span className="inline-flex items-center gap-3 mb-6 flex-wrap">
@@ -139,15 +136,13 @@ export default function PowerLeave() {
                 <span className="font-mono-brand text-[11px] tracking-wider text-[#3b82f6] bg-[#3b82f6]/10 px-3 py-1.5 rounded-md border border-[#3b82f6]/20">
                   ANTHERA POWERLEAVE
                 </span>
-                <span className="font-mono-brand text-[11px] tracking-wider text-[#06b6d4] bg-[#06b6d4]/10 px-3 py-1.5 rounded-md border border-[#06b6d4]/20">
-                  {t("pl.badge")}
-                </span>
+                <StatusChip kind="live" label={t("home.hero3d.pl.status")} />
               </span>
             </AnimatedSection>
 
             <AnimatedSection delay={0.1}>
               <h1
-                className={`font-display font-bold text-4xl sm:text-5xl md:text-6xl leading-[1.1] mb-6 ${textPrimary}`}
+                className={`font-display font-bold text-4xl sm:text-5xl md:text-6xl leading-[1.1] mb-6 ${heroText}`}
               >
                 {t("pl.hero.title1")}{" "}
                 <span className="gradient-text-blue">{t("pl.hero.title2")}</span>
@@ -155,7 +150,7 @@ export default function PowerLeave() {
             </AnimatedSection>
 
             <AnimatedSection delay={0.2}>
-              <p className={`text-lg md:text-xl leading-relaxed max-w-2xl mb-10 ${textSecondary}`}>
+              <p className={`text-lg md:text-xl leading-relaxed max-w-2xl mb-10 ${heroMuted}`}>
                 {t("pl.hero.desc")}
               </p>
             </AnimatedSection>
@@ -188,8 +183,8 @@ export default function PowerLeave() {
                 href="/contact"
                 className="inline-flex items-center gap-3 px-4 py-2.5 rounded-lg text-xs font-display font-semibold text-[#3b82f6] hover:bg-[#3b82f6]/10 transition-colors"
                 style={{
-                  background: isDark ? "rgba(2,6,23,0.6)" : "rgba(255,255,255,0.8)",
-                  border: isDark
+                  background: heroDark ? "rgba(2,6,23,0.6)" : "rgba(255,255,255,0.8)",
+                  border: heroDark
                     ? "1px solid rgba(59,130,246,0.25)"
                     : "1px solid rgba(59,130,246,0.2)",
                 }}

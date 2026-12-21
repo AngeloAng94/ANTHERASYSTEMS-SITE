@@ -4,10 +4,10 @@
  */
 import { Shield, Wrench, Eye, Accessibility } from "lucide-react";
 import AnimatedSection, { StaggerContainer, StaggerItem } from "@/components/AnimatedSection";
+import { PageHeroBackdrop } from "@/components/PageHero";
 import { useTheme } from "@/contexts/ThemeContext";
 import { useLanguage } from "@/contexts/LanguageContext";
 
-const HERO_BG = "https://files.manuscdn.com/user_upload_by_module/session_file/106888006/nEIezZKFsZWpzyOl.png";
 const PROFILE_PHOTO = "https://github.com/AngeloAng94.png";
 
 const skills = ["Cloud Infrastructure", "ServiceNow/CMDB", "Python/FastAPI", "React", "MongoDB"];
@@ -17,10 +17,14 @@ export default function About() {
   const { t } = useLanguage();
   const isDark = theme === "dark";
 
-  const bg1 = isDark ? "#020617" : "#f8fafc";
-  const bg2 = isDark ? "#0f172a" : "#f1f5f9";
+  const bg1 = isDark ? "transparent" : "rgba(248,250,252,0.55)";
+  const bg2 = isDark ? "rgba(255,255,255,0.018)" : "rgba(241,245,249,0.7)";
   const textPrimary = isDark ? "text-white" : "text-[#0f172a]";
   const textSecondary = isDark ? "text-[#94a3b8]" : "text-[#64748b]";
+  // Page header: always dark, like the home hero (readable in both themes)
+  const heroDark = true;
+  const heroText = "text-white";
+  const heroMuted = "text-[#AEBBD3]";
 
   const values = [
     { icon: Shield, title: t("about.v1.title"), desc: t("about.v1.desc"), color: "#3b82f6" },
@@ -29,23 +33,21 @@ export default function About() {
     { icon: Accessibility, title: t("about.v4.title"), desc: t("about.v4.desc"), color: "#3b82f6" },
   ];
   return (
-    <div>
+    <div style={{ ["--pc" as string]: "47 130 224" }}>
       {/* ── HERO ── */}
-      <section className="relative min-h-[70vh] flex items-center overflow-hidden">
-        <div className="absolute inset-0">
-          <img src={HERO_BG} alt="" className="w-full h-full object-cover" />
-          <div className={`absolute inset-0 ${isDark ? "bg-gradient-to-b from-[#020617]/80 via-[#020617]/60 to-[#020617]" : "bg-gradient-to-b from-white/80 via-white/60 to-white"}`} />
-        </div>
-        <div className="container relative z-10 pt-32 pb-20">
+      <section data-ambient-cover className="page-hero relative isolate min-h-[70vh] flex items-center overflow-hidden">
+        <PageHeroBackdrop accent="brand" />
+
+        <div className="container relative z-10 pt-28 md:pt-32 pb-20">
           <div className="max-w-4xl">
             <AnimatedSection>
-              <h1 className={`font-display font-bold text-4xl sm:text-5xl md:text-6xl leading-[1.1] mb-6 ${textPrimary}`}>
+              <h1 className={`font-display font-bold text-4xl sm:text-5xl md:text-6xl leading-[1.1] mb-6 ${heroText}`}>
                 {t("about.hero.title1")}{" "}
                 <span className="gradient-text-blue">{t("about.hero.title2")}</span>
               </h1>
             </AnimatedSection>
             <AnimatedSection delay={0.15}>
-              <p className={`text-lg md:text-xl leading-relaxed max-w-2xl ${textSecondary}`}>
+              <p className={`text-lg md:text-xl leading-relaxed max-w-2xl ${heroMuted}`}>
                 {t("about.hero.desc")}
               </p>
             </AnimatedSection>

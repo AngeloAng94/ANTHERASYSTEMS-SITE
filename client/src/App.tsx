@@ -17,6 +17,7 @@ import TermsOfService from "./pages/TermsOfService";
 import Navbar from "./components/Navbar";
 import Footer from "./components/Footer";
 import ScrollToTop from "./components/ScrollToTop";
+import SiteFrame from "./components/SiteFrame";
 
 function Router() {
   return (
@@ -52,9 +53,9 @@ function App() {
             <ScrollToTop />
             <div className="min-h-screen flex flex-col bg-background text-foreground">
               <Navbar />
-              <main className="flex-1">
+              <SiteFrame>
                 <Router />
-              </main>
+              </SiteFrame>
               <Footer />
             </div>
           </TooltipProvider>
