@@ -29,6 +29,18 @@ const translations: Record<Lang, Record<string, string>> = {
     "home.hero.badge2": "EU AI Act Ready",
     "home.hero.badge3": "GDPR Native",
 
+    // Home — Hero 3D (product switch: UI labels only, product copy reuses existing keys)
+    "home.hero3d.tablist": "Scegli un prodotto",
+    "home.hero3d.pl.tab": "HR & Team Management",
+    "home.hero3d.gov.tab": "AI Governance",
+    "home.hero3d.aa.tab": "AI Agent Operating System",
+    "home.hero3d.pl.status": "Live · Beta aperta",
+    "home.hero3d.gov.status": "Live · Accesso su invito",
+    "home.hero3d.aa.status": "Demo disponibile",
+    "home.hero3d.hint.pointer": "Muovi il cursore: la rete risponde",
+    "home.hero3d.hint.touch": "Trascina per ruotare la rete",
+    "home.hero3d.newTab": "(si apre in una nuova scheda)",
+
     // Home — Why ANTHERA
     "home.why.title": "Perché scegliere",
     "home.why.desc": "Costruiamo software con rigore ingegneristico e compliance nativa per il mercato europeo.",
@@ -521,6 +533,18 @@ const translations: Record<Lang, Record<string, string>> = {
     "home.hero.badge1": "Made in Italy",
     "home.hero.badge2": "EU AI Act Ready",
     "home.hero.badge3": "GDPR Native",
+
+    // Home — Hero 3D (product switch: UI labels only, product copy reuses existing keys)
+    "home.hero3d.tablist": "Choose a product",
+    "home.hero3d.pl.tab": "HR & Team Management",
+    "home.hero3d.gov.tab": "AI Governance",
+    "home.hero3d.aa.tab": "AI Agent Operating System",
+    "home.hero3d.pl.status": "Live · Open beta",
+    "home.hero3d.gov.status": "Live · Access by invitation",
+    "home.hero3d.aa.status": "Demo available",
+    "home.hero3d.hint.pointer": "Move your cursor: the network responds",
+    "home.hero3d.hint.touch": "Drag to rotate the network",
+    "home.hero3d.newTab": "(opens in a new tab)",
 
     // Home — Why ANTHERA
     "home.why.title": "Why choose",

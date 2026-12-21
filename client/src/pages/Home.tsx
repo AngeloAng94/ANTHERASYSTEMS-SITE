@@ -5,15 +5,14 @@
  */
 
 import { Link } from "wouter";
-import { motion, useMotionValue, useTransform } from "framer-motion";
 import { Shield, Zap, CheckCircle, Users, GraduationCap, Bot } from "lucide-react";
 import AnimatedSection, { StaggerContainer, StaggerItem } from "@/components/AnimatedSection";
 import ProductLogo from "@/components/ProductLogo";
+import HeroSection from "@/components/hero/HeroSection";
 import { useEffect, useRef, useState } from "react";
 import { useTheme } from "@/contexts/ThemeContext";
 import { useLanguage } from "@/contexts/LanguageContext";
 
-const HERO_BG = "https://files.manuscdn.com/user_upload_by_module/session_file/106888006/rHFGsEppoiDGtDMc.png";
 const POWERLEAVE_LOGO = "/products/powerleave.svg";
 const GOVERNAI_LOGO = "https://files.manuscdn.com/user_upload_by_module/session_file/106888006/BUWqAlpijMFoFFyR.png";
 
@@ -84,16 +83,6 @@ export default function Home() {
   const { t } = useLanguage();
   const isDark = theme === "dark";
 
-  const mouseX = useMotionValue(0);
-  const mouseY = useMotionValue(0);
-  const bgX = useTransform(mouseX, [0, typeof window !== "undefined" ? window.innerWidth : 1920], [-20, 20]);
-  const bgY = useTransform(mouseY, [0, typeof window !== "undefined" ? window.innerHeight : 1080], [-20, 20]);
-
-  const handleMouseMove = (e: React.MouseEvent) => {
-    mouseX.set(e.clientX);
-    mouseY.set(e.clientY);
-  };
-
   const bg1 = isDark ? "#020617" : "#f8fafc";
   const bg2 = isDark ? "#0f172a" : "#f1f5f9";
   const textPrimary = isDark ? "text-white" : "text-[#0f172a]";
@@ -108,61 +97,8 @@ export default function Home() {
 
   return (
     <div>
-      {/* HERO */}
-      <section className="relative min-h-screen flex items-center overflow-hidden" onMouseMove={handleMouseMove}>
-        <motion.div className="absolute inset-0" style={{ x: bgX, y: bgY, scale: 1.1 }}>
-          <img src={HERO_BG} alt="" className="w-full h-full object-cover" />
-          <div className={`absolute inset-0 ${isDark ? "bg-gradient-to-b from-[#020617]/70 via-[#020617]/50 to-[#020617]" : "bg-gradient-to-b from-white/90 via-white/75 to-white"}`} />
-        </motion.div>
-
-        <div className="container relative z-10 pt-32 pb-20">
-          <div className="max-w-4xl">
-            <motion.div initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8, delay: 0.2 }}>
-              <h1 className={`font-display font-bold text-4xl sm:text-5xl md:text-6xl lg:text-7xl leading-[1.1] mb-6 ${textPrimary}`}>
-                {t("home.hero.title1")}{" "}
-                <span className="gradient-text-blue">{t("home.hero.title2")}</span>
-              </h1>
-            </motion.div>
-
-            <motion.p initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8, delay: 0.4 }}
-              className={`text-lg md:text-xl leading-relaxed max-w-2xl mb-10 font-medium ${isDark ? "text-[#94a3b8]" : "text-[#334155]"}`}>
-              {t("home.hero.desc")}
-            </motion.p>
-
-            <motion.div initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8, delay: 0.6 }}
-              className="flex flex-wrap gap-4 mb-10">
-              <Link href="/powerleave" className="btn-gradient px-8 py-3.5 rounded-lg font-display font-semibold text-sm inline-block">
-                {t("home.hero.cta1")}
-              </Link>
-              <Link href="/govern-ai" className="px-8 py-3.5 rounded-lg font-display font-semibold text-sm border border-[#3b82f6]/40 text-[#2563eb] bg-white/70 hover:bg-white/90 transition-colors inline-block">
-                {t("home.hero.cta2")}
-              </Link>
-              <Link href="/antheralearn" className="px-8 py-3.5 rounded-lg font-display font-semibold text-sm border border-[#06b6d4]/40 text-[#0891b2] bg-white/70 hover:bg-white/90 transition-colors inline-block">
-                {t("home.hero.cta3")}
-              </Link>
-              <Link href="/agent-aier" className="px-8 py-3.5 rounded-lg font-display font-semibold text-sm border border-[#10b981]/40 text-[#059669] bg-white/70 hover:bg-white/90 transition-colors inline-block">
-                {t("home.hero.cta4")}
-              </Link>
-            </motion.div>
-
-            <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.8, delay: 0.8 }}
-              className="flex flex-wrap gap-3">
-              {[
-                { icon: "🇮🇹", label: t("home.hero.badge1") },
-                { icon: "🇪🇺", label: t("home.hero.badge2") },
-                { icon: "🛡️", label: t("home.hero.badge3") },
-              ].map((badge) => (
-                <span key={badge.label}
-                  className={`inline-flex items-center gap-2 px-4 py-2 rounded-full text-xs font-medium border ${
-                    isDark ? "bg-white/[0.05] border-white/[0.08] text-[#94a3b8]" : "bg-white/70 border-black/[0.08] text-[#475569]"
-                  }`}>
-                  <span>{badge.icon}</span>{badge.label}
-                </span>
-              ))}
-            </motion.div>
-          </div>
-        </div>
-      </section>
+      {/* HERO — interactive 3D network, lazy-loaded with static fallback */}
+      <HeroSection />
 
       {/* WHY ANTHERA */}
       <section className="py-24 md:py-32 relative" style={{ background: bg2 }}>

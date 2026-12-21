@@ -322,3 +322,143 @@ html {
 ::-webkit-scrollbar-thumb:hover {
   background: rgba(59, 130, 246, 0.45);
 }
+
+/* ── Home hero 3D ("Cortex") ── */
+.hero-anthera {
+  min-height: 100vh;
+  min-height: 100svh;
+  /* where the nucleus glow sits: top-centre on mobile, right column on desktop */
+  --hero-fx: 50%;
+  --hero-fy: 22%;
+}
+@media (min-width: 1024px) {
+  .hero-anthera {
+    --hero-fx: 75%;
+    --hero-fy: 52%;
+  }
+}
+.hero-backdrop {
+  background:
+    radial-gradient(ellipse 60% 45% at 8% 0%, rgba(111, 195, 246, 0.07), transparent 70%),
+    linear-gradient(180deg, #0e1428 0%, #0a0f20 55%, #070a16 100%);
+}
+.hero-glow {
+  background: radial-gradient(circle at var(--hero-fx) var(--hero-fy), var(--hero-glow), transparent 42%);
+  transition: opacity 1s ease;
+}
+.hero-fade {
+  transition: opacity 0.9s ease;
+}
+.hero-slot {
+  /* horizontal drag rotates the network; vertical scroll and pinch stay native */
+  touch-action: pan-y pinch-zoom;
+}
+.hero-gradient-text {
+  background: linear-gradient(100deg, #d6f3fc 0%, #6fc3f6 45%, #2f82e0 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+.hero-panel {
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(6px);
+  transition: opacity 0.45s ease, transform 0.45s ease, visibility 0s linear 0.45s;
+}
+.hero-panel.is-active {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  transition: opacity 0.45s ease 0.08s, transform 0.45s ease 0.08s, visibility 0s;
+}
+
+/* Primary CTA: solid blue, AA contrast with white text */
+.btn-hero-primary {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  padding: 0.7rem 1.25rem;
+  border-radius: 0.75rem;
+  background: #2563eb;
+  color: #fff;
+  font-family: "Space Grotesk", sans-serif;
+  font-weight: 600;
+  font-size: 0.875rem;
+  box-shadow: 0 8px 24px -10px rgba(37, 99, 235, 0.9), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+  transition: background-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+}
+.btn-hero-primary:hover {
+  background: #1d4ed8;
+  box-shadow: 0 10px 30px -10px rgba(59, 130, 246, 0.95), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+  transform: translateY(-1px);
+}
+
+/* Glass button: translucent, thin border, soft sheen on hover */
+.btn-glass {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  padding: 0.7rem 1.15rem;
+  border-radius: 0.75rem;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.06);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  color: #e8f1ff;
+  font-family: "Space Grotesk", sans-serif;
+  font-weight: 600;
+  font-size: 0.875rem;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  transition: background-color 0.25s ease, border-color 0.25s ease;
+}
+.btn-glass::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(110deg, transparent 30%, rgba(255, 255, 255, 0.16) 50%, transparent 70%);
+  transform: translateX(-110%);
+  transition: transform 0.7s ease;
+}
+.btn-glass:hover {
+  background: rgba(255, 255, 255, 0.1);
+  border-color: rgba(255, 255, 255, 0.28);
+}
+.btn-glass:hover::before {
+  transform: translateX(110%);
+}
+.btn-hero-primary:focus-visible,
+.btn-glass:focus-visible {
+  outline: 2px solid #6fc3f6;
+  outline-offset: 2px;
+}
+
+/* Static fallback: very slow orbit drift */
+.hero-static-orbits {
+  transform-origin: 200px 200px;
+  animation: hero-orbit 90s linear infinite;
+}
+@keyframes hero-orbit {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-static-orbits {
+    animation: none;
+  }
+  .hero-panel,
+  .hero-panel.is-active,
+  .hero-glow,
+  .hero-fade,
+  .btn-glass::before,
+  .btn-hero-primary {
+    transition: none;
+  }
+}
