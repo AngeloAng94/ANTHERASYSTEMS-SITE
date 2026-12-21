@@ -141,25 +141,25 @@ export default function AgentAIer() {
 
             <AnimatedSection>
               <span className="inline-flex items-center gap-3 mb-6 flex-wrap">
-                {/* Official horizontal logo: the mark alone is too close to the ANTHERA "A" in the
-                    navbar. Dark-background variant in both themes, since this header is always dark. */}
-                <ProductLogo
-                  src="/products/agent-aier.svg"
-                  alt="agentAIer"
-                  className="h-10 w-auto max-w-full aspect-[1055/178] shrink-0 object-contain"
-                  fallback={
-                    <span
-                      className="inline-flex items-center justify-center h-12 w-12 rounded-xl text-white"
-                      style={{ background: `linear-gradient(135deg, ${ACCENT}, ${ACCENT_2})` }}
-                      data-testid="aa-hero-logo"
-                    >
-                      <Sparkles className="w-6 h-6" />
-                    </span>
-                  }
-                />
-                <span className="font-display font-bold text-lg tracking-wide">
-                  <span className={heroText}>agentAIer</span>{" "}
-                  <span className={`font-normal text-sm ${heroMuted}`}>by ANTHERA</span>
+                {/* Logo and "by ANTHERA" stay on one line: on narrow phones the logo scales down. */}
+                <span className="inline-flex items-center gap-3 max-w-full">
+                  {/* Official horizontal logo: the mark alone is too close to the ANTHERA "A" in the
+                      navbar. Dark-background variant in both themes, since this header is always dark. */}
+                  <ProductLogo
+                    src="/products/agent-aier.svg"
+                    alt="agentAIer"
+                    className="w-[237px] h-auto min-w-0 shrink aspect-[1055/178] object-contain"
+                    fallback={
+                      <span
+                        className="inline-flex items-center justify-center h-12 w-12 rounded-xl text-white"
+                        style={{ background: `linear-gradient(135deg, ${ACCENT}, ${ACCENT_2})` }}
+                        data-testid="aa-hero-logo"
+                      >
+                        <Sparkles className="w-6 h-6" />
+                      </span>
+                    }
+                  />
+                  <span className={`font-display font-normal text-sm tracking-wide whitespace-nowrap shrink-0 ${heroMuted}`}>by ANTHERA</span>
                 </span>
                 <span
                   className="font-mono-brand text-[11px] tracking-wider px-3 py-1.5 rounded-md border"
