@@ -7,7 +7,8 @@ Drop each product's SVG logo in this folder, with these **exact** filenames:
 | `powerleave.svg` | PowerLeave |
 | `govern-ai.svg` | GOVERN.AI |
 | `antheralearn.svg` | AntheraLearn |
-| `agent-aier.svg` | agentAIer |
+| `agent-aier.svg` | agentAIer (logo: mark + wordmark on its dark tile) |
+| `agent-aier-mark.svg` | agentAIer mark only, transparent (square slots, e.g. the product page header) |
 
 The site loads them automatically from `/products/<file>.svg`
 (rendered by `ProductLogo`).

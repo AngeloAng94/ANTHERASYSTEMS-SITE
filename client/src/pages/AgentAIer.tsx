@@ -142,7 +142,7 @@ export default function AgentAIer() {
             <AnimatedSection>
               <span className="inline-flex items-center gap-3 mb-6 flex-wrap">
                 <ProductLogo
-                  src="/products/agent-aier.svg"
+                  src="/products/agent-aier-mark.svg"
                   alt="agentAIer"
                   className="h-12 w-12 rounded-xl shrink-0 object-contain"
                   fallback={
