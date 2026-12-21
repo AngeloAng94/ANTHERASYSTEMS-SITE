@@ -50,7 +50,7 @@ const MAX_PIXELS = 2.4e6;
 /** World radius the whole network is framed around. */
 const FRAME_RADIUS = 3.35;
 const FOV = 32;
-const TRANSITION_S = 1.4;
+const TRANSITION_S = 2.1;
 
 export interface SceneOptions {
   canvas: HTMLCanvasElement;
@@ -258,23 +258,42 @@ function layoutClusters(n: number, k: number, rnd: () => number): Layout {
 /* ───────────────────────── shaders ───────────────────────── */
 
 const MORPH_GLSL = /* glsl */ `
-  uniform vec3 uW;
+  uniform vec3 uFrom;
+  uniform vec3 uTo;
+  uniform float uProg;
   uniform float uTime;
   attribute vec3 pA;
   attribute vec3 pB;
   attribute vec3 pC;
-  vec3 morphed(float seed) {
-    vec3 p = pA * uW.x + pB * uW.y + pC * uW.z;
-    // breathe outwards mid-transition so nodes never collapse into the core
-    float mid = 1.0 - max(max(uW.x, uW.y), uW.z);
-    p *= 1.0 + mid * 0.55;
-    // gentle idle drift (frozen when uTime is frozen)
+  // set by morphP(): layout weights and "in flight" amount of the last vertex
+  vec3 gW;
+  float gMid;
+  float easeIO(float t) {
+    return t < 0.5 ? 4.0 * t * t * t : 1.0 - pow(-2.0 * t + 2.0, 3.0) / 2.0;
+  }
+  vec3 morphP(vec3 a, vec3 b, vec3 c, float seed) {
+    // each node leaves at its own moment: a wave, not a cross-fade
+    float local = clamp((uProg - seed * 0.38) / 0.62, 0.0, 1.0);
+    gW = mix(uFrom, uTo, easeIO(local));
+    gMid = sin(local * 3.14159265);
+    vec3 p = a * gW.x + b * gW.y + c * gW.z;
     float on = step(0.01, length(p));
+    // mid-flight: open outwards, swirl around the nucleus, lift slightly
+    p *= 1.0 + gMid * 0.42;
+    float ang = gMid * (0.9 + seed * 1.1);
+    float cs = cos(ang);
+    float sn = sin(ang);
+    p.xz = vec2(p.x * cs - p.z * sn, p.x * sn + p.z * cs);
+    p.y += on * gMid * (seed - 0.5) * 0.7;
+    // gentle idle drift (frozen when uTime is frozen)
     p += on * 0.045 * vec3(
       sin(uTime * 0.50 + seed * 12.9),
       cos(uTime * 0.43 + seed * 7.1),
       sin(uTime * 0.37 + seed * 3.7));
     return p;
+  }
+  vec3 morphed(float seed) {
+    return morphP(pA, pB, pC, seed);
   }
 `;
 
@@ -300,6 +319,7 @@ const POINTS_VERT = /* glsl */ `
     float depth = -mv.z - uCamDist;
     vColor = mix(mix(uMid, uAccent, aMix), uCore, aKind * 0.5);
     vAlpha = (0.6 + 0.4 * aKind) * twinkle * mix(1.0, 0.35, smoothstep(-3.0, 3.0, depth));
+    vAlpha *= 1.0 + gMid * 0.6;
   }
 `;
 
@@ -334,7 +354,7 @@ const LINES_VERT = /* glsl */ `
     vec3 p = morphed(aNodeSeed);
     vec4 mv = modelViewMatrix * vec4(p, 1.0);
     gl_Position = projectionMatrix * mv;
-    float w = aSet < 0.5 ? uW.x : (aSet < 1.5 ? uW.y : uW.z);
+    float w = aSet < 0.5 ? gW.x : (aSet < 1.5 ? gW.y : gW.z);
     vVis = w * w * (3.0 - 2.0 * w);
     vT = aT;
     vSeed = aSeed;
@@ -359,12 +379,61 @@ const LINES_FRAG = /* glsl */ `
     float head = fract(uTime * speed + vSeed * 7.0);
     float d = vT - head;
     // comet: bright head, short trail behind it
-    float trail = clamp(1.0 + d / 0.22, 0.0, 1.0) * step(d, 0.0);
-    float pulse = pow(trail, 3.0) * vFlow * uPulseOn;
-    float a = (0.24 * vFade + pulse * 0.85) * vVis;
+    float trail = clamp(1.0 + d / 0.3, 0.0, 1.0) * step(d, 0.0);
+    float pulse = pow(trail, 2.6) * vFlow * uPulseOn;
+    float a = (0.24 * vFade + pulse * 1.15) * vVis;
     if (a < 0.004) discard;
     vec3 col = mix(uMid, uAccent, 0.35) + pulse * uCore;
     gl_FragColor = vec4(col, a);
+    #include <colorspace_fragment>
+  }
+`;
+
+/* Data packets: bright dots that travel along the flow edges into the nucleus. */
+const PACKET_VERT = /* glsl */ `
+  ${MORPH_GLSL}
+  uniform float uSizeScale;
+  uniform float uCamDist;
+  uniform float uPulseOn;
+  attribute vec3 eA;
+  attribute vec3 eB;
+  attribute vec3 eC;
+  attribute float aSeed;
+  attribute float aEndSeed;
+  attribute float aSet;
+  attribute float aPhase;
+  attribute float aSpeed;
+  attribute float aToCore;
+  varying float vAlpha;
+  varying float vHot;
+  void main() {
+    vec3 e = morphP(eA, eB, eC, aEndSeed);
+    vec3 s = morphP(pA, pB, pC, aSeed);
+    float w = aSet < 0.5 ? gW.x : (aSet < 1.5 ? gW.y : gW.z);
+    float t = fract(uTime * aSpeed + aPhase);
+    // accelerate into the nucleus
+    float k = mix(t, t * t, aToCore);
+    vec3 p = mix(s, e, k);
+    vec4 mv = modelViewMatrix * vec4(p, 1.0);
+    gl_Position = projectionMatrix * mv;
+    float life = sin(t * 3.14159265);
+    gl_PointSize = (0.16 + 0.1 * aToCore * t) * uSizeScale / -mv.z;
+    float depth = -mv.z - uCamDist;
+    vAlpha = life * w * w * (1.0 - gMid) * uPulseOn * mix(1.0, 0.4, smoothstep(-3.0, 3.0, depth));
+    vHot = aToCore * t;
+  }
+`;
+
+const PACKET_FRAG = /* glsl */ `
+  uniform vec3 uCore;
+  uniform vec3 uAccent;
+  varying float vAlpha;
+  varying float vHot;
+  void main() {
+    float d = length(gl_PointCoord - 0.5);
+    float a = (pow(smoothstep(0.5, 0.0, d), 2.0) * 0.7 + smoothstep(0.14, 0.0, d)) * vAlpha;
+    if (a < 0.01) discard;
+    gl_FragColor = vec4(mix(mix(uCore, uAccent, 0.35), uCore, vHot) + 0.2, a);
     #include <colorspace_fragment>
   }
 `;
@@ -479,7 +548,9 @@ export class NetworkScene {
 
   private uniforms = {
     uTime: { value: 0 },
-    uW: { value: new Vector3(1, 0, 0) },
+    uFrom: { value: new Vector3(1, 0, 0) },
+    uTo: { value: new Vector3(1, 0, 0) },
+    uProg: { value: 1 },
     uCore: { value: new Color() },
     uMid: { value: new Color() },
     uEdge: { value: new Color() },
@@ -491,8 +562,8 @@ export class NetworkScene {
   };
 
   private palettes: { core: Color; mid: Color; edge: Color; accent: Color }[];
-  private fromW = new Vector3(1, 0, 0);
-  private toW = new Vector3(1, 0, 0);
+  private sceneIndex = 0;
+  private spinBoost = 0;
   private fromCol = { core: new Color(), mid: new Color(), edge: new Color(), accent: new Color() };
   private toCol = { core: new Color(), mid: new Color(), edge: new Color(), accent: new Color() };
   private transitionT = 1;
@@ -554,6 +625,8 @@ export class NetworkScene {
     this.root.add(this.network);
     this.network.rotation.set(0.18, 0, -0.08);
 
+    // reduced motion: a still composition, no travelling pulses
+    if (this.reduced) this.uniforms.uPulseOn.value = 0;
     this.build(tier);
     this.setScene(opts.initialScene, true);
   }
@@ -658,6 +731,51 @@ export class NetworkScene {
     this.network.add(lines);
     this.disposables.push(lineGeo, lineMat);
 
+    /* packets: two per spoke (agent → nucleus), one per other flow edge */
+    const pk: Record<string, number[]> = {
+      pA: [], pB: [], pC: [], eA: [], eB: [], eC: [], aSeed: [], aEndSeed: [], aSet: [], aPhase: [], aSpeed: [], aToCore: [],
+    };
+    layouts.forEach((layout, set) => {
+      layout.edges.forEach(([a, b], ei) => {
+        const toCore = b === -1;
+        const flows = toCore ? 2 : (ei * 7 + set) % 5 === 0 ? 1 : 0;
+        for (let f = 0; f < flows; f++) {
+          for (let l = 0; l < 3; l++) {
+            pk[["pA", "pB", "pC"][l]].push(...layouts[l].pos[a]);
+            pk[["eA", "eB", "eC"][l]].push(...(toCore ? zero : layouts[l].pos[b]));
+          }
+          pk.aSeed.push(nodeSeed[a]);
+          pk.aEndSeed.push(toCore ? 0 : nodeSeed[b]);
+          pk.aSet.push(set);
+          pk.aPhase.push(rnd() + f * 0.5);
+          pk.aSpeed.push(toCore ? 0.28 + rnd() * 0.18 : 0.18 + rnd() * 0.12);
+          pk.aToCore.push(toCore ? 1 : 0);
+        }
+      });
+    });
+    const packetGeo = new BufferGeometry();
+    const pkPos = new Float32Array(pk.pA);
+    packetGeo.setAttribute("position", new BufferAttribute(pkPos, 3));
+    (["pA", "pB", "pC", "eA", "eB", "eC"] as const).forEach((name) =>
+      packetGeo.setAttribute(name, new BufferAttribute(name === "pA" ? pkPos : new Float32Array(pk[name]), 3))
+    );
+    (["aSeed", "aEndSeed", "aSet", "aPhase", "aSpeed", "aToCore"] as const).forEach((name) =>
+      packetGeo.setAttribute(name, new BufferAttribute(new Float32Array(pk[name]), 1))
+    );
+    const packetMat = new ShaderMaterial({
+      uniforms: this.uniforms,
+      vertexShader: PACKET_VERT,
+      fragmentShader: PACKET_FRAG,
+      transparent: true,
+      depthWrite: false,
+      blending: AdditiveBlending,
+    });
+    const packets = new Points(packetGeo, packetMat);
+    packets.frustumCulled = false;
+    packets.renderOrder = 3;
+    this.network.add(packets);
+    this.disposables.push(packetGeo, packetMat);
+
     /* nucleus */
     const sphereGeo = new SphereGeometry(1, tier.sphereSegments, Math.round(tier.sphereSegments * 0.75));
     const sphereMat = new ShaderMaterial({
@@ -758,30 +876,37 @@ export class NetworkScene {
   setScene(index: number, instant = false) {
     const pal = this.palettes[index] ?? this.palettes[0];
     const target = new Vector3(index === 0 ? 1 : 0, index === 1 ? 1 : 0, index === 2 ? 1 : 0);
+    const u = this.uniforms;
     if (instant || this.reduced) {
-      this.uniforms.uW.value.copy(target);
-      this.fromW.copy(target);
-      this.toW.copy(target);
-      this.uniforms.uCore.value.copy(pal.core);
-      this.uniforms.uMid.value.copy(pal.mid);
-      this.uniforms.uEdge.value.copy(pal.edge);
-      this.uniforms.uAccent.value.copy(pal.accent);
+      this.sceneIndex = index;
+      u.uFrom.value.copy(target);
+      u.uTo.value.copy(target);
+      u.uProg.value = 1;
+      u.uCore.value.copy(pal.core);
+      u.uMid.value.copy(pal.mid);
+      u.uEdge.value.copy(pal.edge);
+      u.uAccent.value.copy(pal.accent);
       this.transitionT = 1;
       this.requestRender();
       return;
     }
-    this.fromW.copy(this.uniforms.uW.value);
-    this.toW.copy(target);
-    this.fromCol.core.copy(this.uniforms.uCore.value);
-    this.fromCol.mid.copy(this.uniforms.uMid.value);
-    this.fromCol.edge.copy(this.uniforms.uEdge.value);
-    this.fromCol.accent.copy(this.uniforms.uAccent.value);
+    if (index === this.sceneIndex && this.transitionT >= 1) return;
+    this.sceneIndex = index;
+    // start from where the network is now (approximation if still in flight)
+    u.uFrom.value.lerpVectors(u.uFrom.value, u.uTo.value, easeInOutCubic(this.transitionT));
+    u.uTo.value.copy(target);
+    u.uProg.value = 0;
+    this.fromCol.core.copy(u.uCore.value);
+    this.fromCol.mid.copy(u.uMid.value);
+    this.fromCol.edge.copy(u.uEdge.value);
+    this.fromCol.accent.copy(u.uAccent.value);
     this.toCol.core.copy(pal.core);
     this.toCol.mid.copy(pal.mid);
     this.toCol.edge.copy(pal.edge);
     this.toCol.accent.copy(pal.accent);
     this.transitionT = 0;
-    this.uniforms.uPulse.value = 1;
+    this.spinBoost = 1.1;
+    u.uPulse.value = 1;
   }
 
   /** Pointer position relative to the nucleus, each axis in [-1, 1]. */
@@ -869,8 +994,9 @@ export class NetworkScene {
 
     if (this.transitionT < 1) {
       this.transitionT = Math.min(1, this.transitionT + dt / TRANSITION_S);
-      const e = easeInOutCubic(this.transitionT);
-      this.uniforms.uW.value.lerpVectors(this.fromW, this.toW, e);
+      this.uniforms.uProg.value = this.transitionT;
+      // colours settle a little before the nodes do
+      const e = easeInOutCubic(Math.min(1, this.transitionT / 0.7));
       this.uniforms.uCore.value.lerpColors(this.fromCol.core, this.toCol.core, e);
       this.uniforms.uMid.value.lerpColors(this.fromCol.mid, this.toCol.mid, e);
       this.uniforms.uEdge.value.lerpColors(this.fromCol.edge, this.toCol.edge, e);
@@ -888,7 +1014,8 @@ export class NetworkScene {
       const k = 1 - Math.exp(-dt * 2.6); // inertia
       this.rot.y += (this.pointer.x * 0.5 - this.rot.y) * k;
       this.rot.x += (-this.pointer.y * 0.3 - this.rot.x) * k;
-      this.spin += dt * 0.055 + this.dragVel * dt;
+      this.spin += dt * (0.055 + this.spinBoost) + this.dragVel * dt;
+      this.spinBoost *= Math.exp(-dt * 1.6);
       this.dragVel *= Math.exp(-dt * 2.2);
     }
     this.network.rotation.set(0.18 + this.rot.x, this.spin + this.rot.y, -0.08);

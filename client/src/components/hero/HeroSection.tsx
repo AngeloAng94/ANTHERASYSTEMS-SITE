@@ -7,9 +7,8 @@
  * If WebGL is missing, the device is weak or the chunk fails, the SVG stays.
  */
 
-import { Component, lazy, Suspense, useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { Component, lazy, Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { Link } from "wouter";
-import { motion, MotionConfig } from "framer-motion";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { AGENTAIER_URL } from "@/const";
@@ -104,6 +103,8 @@ export default function HeroSection() {
   const canvasApi = useRef<HeroCanvasHandle>(null);
   const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const drag = useRef<{ id: number; x: number } | null>(null);
+  const tablistRef = useRef<HTMLDivElement>(null);
+  const [pill, setPill] = useState<{ x: number; w: number } | null>(null);
 
   const scene = HERO_SCENES[active];
 
@@ -142,7 +143,7 @@ export default function HeroSection() {
 
   /* Decide and schedule the 3D layer after the first paint. */
   useEffect(() => {
-    setIsTouch(window.matchMedia("(hover: none)").matches);
+    setIsTouch(window.matchMedia("(pointer: coarse)").matches);
     const q = detectQuality();
     if (!q) return;
     const start = () => {
@@ -230,12 +231,27 @@ export default function HeroSection() {
     }
   };
 
+  /* Sliding indicator under the active tab: measured, then moved with a CSS transform. */
+  useLayoutEffect(() => {
+    const list = tablistRef.current;
+    if (!list) return;
+    const measure = () => {
+      const tab = tabRefs.current[active];
+      if (tab) setPill({ x: tab.offsetLeft, w: tab.offsetWidth });
+    };
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(list);
+    return () => ro.disconnect();
+  }, [active]);
+
   const show3d = mode === "3d";
 
   return (
-    <MotionConfig reducedMotion="user">
+    <>
       <section
         ref={sectionRef}
+        id="home-hero"
         className="hero-anthera relative isolate flex items-center overflow-hidden text-white"
         aria-labelledby="hero-title"
         onPointerMove={handlePointerMove}
@@ -289,7 +305,7 @@ export default function HeroSection() {
           >
             <StaticNetwork
               palette={scene.palette}
-              className="absolute inset-0 m-auto h-full max-w-full hero-fade"
+              className={`absolute inset-0 m-auto h-full max-w-full hero-fade ${show3d ? "hero-static-still" : ""}`}
               style={{ opacity: show3d ? 0 : 1 }}
             />
             {show3d && !reducedMotion && (
@@ -317,9 +333,17 @@ export default function HeroSection() {
             {/* Product switch */}
             <div
               role="tablist"
+              ref={tablistRef}
               aria-label={t("home.hero3d.tablist")}
-              className="mt-5 sm:mt-8 flex w-full sm:w-auto sm:inline-flex gap-1 p-1 rounded-2xl border border-white/10 bg-white/[0.04] backdrop-blur-md"
+              className="relative mt-5 sm:mt-8 flex w-full sm:w-auto sm:inline-flex gap-1 p-1 rounded-2xl border border-white/10 bg-white/[0.04] backdrop-blur-md"
             >
+              {pill && (
+                <span
+                  aria-hidden="true"
+                  className="hero-tab-pill"
+                  style={{ transform: `translateX(${pill.x}px)`, width: pill.w }}
+                />
+              )}
               {HERO_SCENES.map((s, i) => {
                 const selected = active === i;
                 return (
@@ -340,13 +364,6 @@ export default function HeroSection() {
                       selected ? "text-white" : "text-white/60 hover:text-white/90"
                     }`}
                   >
-                    {selected && (
-                      <motion.span
-                        layoutId="hero-tab-pill"
-                        className="absolute inset-0 rounded-xl border border-white/15 bg-white/[0.09] shadow-[0_6px_20px_-8px_rgba(0,0,0,0.6)]"
-                        transition={{ type: "spring", stiffness: 380, damping: 34 }}
-                      />
-                    )}
                     <span className="relative flex items-center justify-center sm:justify-start gap-2">
                       <span
                         aria-hidden="true"
@@ -398,11 +415,11 @@ export default function HeroSection() {
                       <h2 className="font-display font-semibold text-lg sm:text-2xl leading-snug text-white">{c.title}</h2>
                       <p className="hidden sm:block mt-2 text-sm leading-relaxed text-[#AEBBD3]">{c.desc}</p>
                       <div className="mt-4 sm:mt-5 flex flex-wrap gap-2.5 sm:gap-3">
-                        <Link href={c.primary.href} className="btn-hero-primary">
+                        <Link href={c.primary.href} className="btn-hero-primary" data-glow>
                           {c.primary.label}
                           <ArrowRight className="w-4 h-4" aria-hidden="true" />
                         </Link>
-                        <a href={c.secondary.href} target="_blank" rel="noopener noreferrer" className="btn-glass">
+                        <a href={c.secondary.href} target="_blank" rel="noopener noreferrer" className="btn-glass" data-glow>
                           {c.secondary.label}
                           <ArrowUpRight className="w-4 h-4" aria-hidden="true" />
                           <span className="sr-only">{t("home.hero3d.newTab")}</span>
@@ -416,6 +433,6 @@ export default function HeroSection() {
           </div>
         </div>
       </section>
-    </MotionConfig>
+    </>
   );
 }
