@@ -1,5 +1,5 @@
 /*
- * Page-level ambient layer for the home, below the hero.
+ * Site-wide ambient layer, behind every page (below the page hero).
  * A navy gradient that "breathes" very slowly and a sparse constellation of
  * nodes kept to the side margins. Pure CSS animations on transform/opacity
  * (compositor only, no JS loop). Sits behind all content and is
@@ -56,7 +56,11 @@ function cluster(rnd: () => number, count: number, x0: number, x1: number, y0: n
   return { nodes, links };
 }
 
-export default function AmbientBackground({ coverId }: { coverId?: string }) {
+/**
+ * `routeKey` re-runs the cover lookup on navigation: the page hero marked with
+ * `data-ambient-cover` hides this layer, so its animations pause while it is on screen.
+ */
+export default function AmbientBackground({ routeKey }: { routeKey?: string }) {
   const [paused, setPaused] = useState(true);
 
   const groups = useMemo(() => {
@@ -71,7 +75,7 @@ export default function AmbientBackground({ coverId }: { coverId?: string }) {
 
   // Pause the CSS animations while the hero covers this layer or the tab is hidden.
   useEffect(() => {
-    const cover = coverId ? document.getElementById(coverId) : null;
+    const cover = document.querySelector("[data-ambient-cover]");
     let covered = !!cover;
     const update = () => setPaused(covered || document.visibilityState !== "visible");
     let io: IntersectionObserver | null = null;
@@ -93,7 +97,7 @@ export default function AmbientBackground({ coverId }: { coverId?: string }) {
       io?.disconnect();
       document.removeEventListener("visibilitychange", update);
     };
-  }, [coverId]);
+  }, [routeKey]);
 
   return (
     <div aria-hidden="true" className="ambient-root">

@@ -26,6 +26,17 @@ function getObserver(): IntersectionObserver | null {
   return observer;
 }
 
+/** Reveal `el` once when it scrolls into view. Returns a cleanup function. */
+export function observeReveal(el: Element): () => void {
+  const io = getObserver();
+  if (!io) {
+    el.classList.add("is-revealed");
+    return () => {};
+  }
+  io.observe(el);
+  return () => io.unobserve(el);
+}
+
 interface RevealProps {
   children: ReactNode;
   className?: string;
@@ -43,13 +54,7 @@ export default function Reveal({ children, className = "", style, index = 0, del
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
-    const io = getObserver();
-    if (!io) {
-      el.classList.add("is-revealed");
-      return;
-    }
-    io.observe(el);
-    return () => io.unobserve(el);
+    return observeReveal(el);
   }, []);
 
   return (

@@ -3,6 +3,46 @@
 
 @custom-variant dark (&:is(.dark *));
 
+/* Metric-matched fallbacks (measured against the real web fonts): while
+ * Space Grotesk / Inter load, text is laid out at the same width and line
+ * height, so the swap does not move the headline (no layout shift). */
+@font-face {
+  font-family: "Space Grotesk Fallback";
+  font-weight: 100 549;
+  src: local("Arial"), local("ArialMT"), local("Helvetica"), local("Liberation Sans"), local("LiberationSans"), local("Roboto");
+  size-adjust: 107.82%;
+  ascent-override: 90.9%;
+  descent-override: 26.9%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Space Grotesk Fallback";
+  font-weight: 550 900;
+  src: local("Arial Bold"), local("Arial-BoldMT"), local("Helvetica Bold"), local("Liberation Sans Bold"), local("LiberationSans-Bold"), local("Roboto Bold");
+  size-adjust: 101.07%;
+  ascent-override: 96.97%;
+  descent-override: 28.69%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Inter Fallback";
+  font-weight: 100 549;
+  src: local("Arial"), local("ArialMT"), local("Helvetica"), local("Liberation Sans"), local("LiberationSans"), local("Roboto");
+  size-adjust: 106.49%;
+  ascent-override: 91.09%;
+  descent-override: 22.54%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Inter Fallback";
+  font-weight: 550 900;
+  src: local("Arial Bold"), local("Arial-BoldMT"), local("Helvetica Bold"), local("Liberation Sans Bold"), local("LiberationSans-Bold"), local("Roboto Bold");
+  size-adjust: 101.46%;
+  ascent-override: 95.61%;
+  descent-override: 23.66%;
+  line-gap-override: 0%;
+}
+
 @theme inline {
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
@@ -52,8 +92,8 @@
   --color-anthera-text-secondary: oklch(0.82 0.02 260); /* Brighter for better contrast in dark mode */
 
   /* ANTHERA fonts */
-  --font-display: 'Space Grotesk', sans-serif;
-  --font-sans: 'Inter', sans-serif;
+  --font-display: 'Space Grotesk', 'Space Grotesk Fallback', sans-serif;
+  --font-sans: 'Inter', 'Inter Fallback', sans-serif;
   --font-mono: 'JetBrains Mono', monospace;
 }
 
@@ -136,11 +176,11 @@
   }
   body {
     @apply bg-background text-foreground;
-    font-family: 'Inter', sans-serif;
+    font-family: 'Inter', 'Inter Fallback', sans-serif;
     transition: background-color 0.3s ease, color 0.3s ease;
   }
   h1, h2, h3, h4, h5, h6 {
-    font-family: 'Space Grotesk', sans-serif;
+    font-family: 'Space Grotesk', 'Space Grotesk Fallback', sans-serif;
   }
   button:not(:disabled),
   [role="button"]:not([aria-disabled="true"]),
@@ -226,11 +266,7 @@
     box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1);
   }
 
-  .glass-card-hover:hover {
-    border-color: rgba(59, 130, 246, 0.5);
-    box-shadow: 0 0 40px rgba(59, 130, 246, 0.2);
-    transform: translateY(-4px);
-  }
+  /* hover lift/glow for cards: see "Cards on every page" below */
 
   /* Glow effects */
   .glow-blue {
@@ -258,8 +294,9 @@
   }
 
   /* Gradient button */
+  /* deeper blue → indigo: white text stays above 4.5:1 */
   .btn-gradient {
-    background: linear-gradient(135deg, #3b82f6, #6366f1);
+    background: linear-gradient(135deg, #2563eb, #4f46e5);
     color: white;
     border: none;
     transition: all 0.3s ease;
@@ -277,7 +314,7 @@
 
   /* Font utilities */
   .font-display {
-    font-family: 'Space Grotesk', sans-serif;
+    font-family: 'Space Grotesk', 'Space Grotesk Fallback', sans-serif;
   }
   .font-mono-brand {
     font-family: 'JetBrains Mono', monospace;
@@ -385,7 +422,7 @@ html {
   border-radius: 0.75rem;
   background: #2563eb;
   color: #fff;
-  font-family: "Space Grotesk", sans-serif;
+  font-family: "Space Grotesk", "Space Grotesk Fallback", sans-serif;
   font-weight: 600;
   font-size: 0.875rem;
   box-shadow: 0 8px 24px -10px rgba(37, 99, 235, 0.9), inset 0 1px 0 rgba(255, 255, 255, 0.18);
@@ -408,7 +445,7 @@ html {
   -webkit-backdrop-filter: blur(12px);
   backdrop-filter: blur(12px);
   color: #e8f1ff;
-  font-family: "Space Grotesk", sans-serif;
+  font-family: "Space Grotesk", "Space Grotesk Fallback", sans-serif;
   font-weight: 600;
   font-size: 0.875rem;
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1);
@@ -479,7 +516,27 @@ html {
   transition: opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1), transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
   transition-delay: var(--reveal-delay, 0ms);
 }
+.reveal.reveal-left {
+  transform: translate3d(-24px, 0, 0);
+}
+.reveal.reveal-right {
+  transform: translate3d(24px, 0, 0);
+}
+.reveal.reveal-none {
+  transform: none;
+}
 .reveal.is-revealed {
+  opacity: 1;
+  transform: none;
+}
+/* staggered groups: the container is observed, children get --reveal-delay */
+.reveal-group .reveal-item {
+  opacity: 0;
+  transform: translate3d(0, 18px, 0);
+  transition: opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1), transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+  transition-delay: var(--reveal-delay, 0ms);
+}
+.reveal-group.is-revealed .reveal-item {
   opacity: 1;
   transform: none;
 }
@@ -724,5 +781,183 @@ a.glow-card:focus-visible {
   .glow-card:hover .glow-card-cta,
   .btn-hero-primary:hover {
     transform: none;
+  }
+}
+
+/* ── Page headers (all pages): same language as the home hero ── */
+.page-hero {
+  color: #fff;
+}
+.page-hero-backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  /* dissolve into the ambient layer below: no seam at the end of the header */
+  -webkit-mask-image: linear-gradient(180deg, #000 calc(100% - 160px), transparent);
+  mask-image: linear-gradient(180deg, #000 calc(100% - 160px), transparent);
+  background:
+    radial-gradient(ellipse 60% 45% at 8% 0%, rgba(111, 195, 246, 0.07), transparent 70%),
+    linear-gradient(180deg, #0e1428 0%, #0a0f20 60%, #070a16 100%);
+}
+.page-hero-glow {
+  position: absolute;
+  width: 70vmax;
+  height: 70vmax;
+  right: -18vmax;
+  top: -26vmax;
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--ph-glow), transparent 60%);
+  will-change: transform, opacity;
+  animation: ambient-breathe 24s ease-in-out infinite alternate;
+}
+.page-hero-network {
+  position: absolute;
+  display: none;
+  width: min(440px, 30vw);
+  aspect-ratio: 1;
+  /* bleeds past the right edge: never crowds the headline */
+  right: calc((100vw - 1280px) / 2 - 140px);
+  top: 50%;
+  transform: translateY(-46%);
+  opacity: 0.55;
+  -webkit-mask-image: radial-gradient(circle at 50% 50%, #000 55%, transparent 72%);
+  mask-image: radial-gradient(circle at 50% 50%, #000 55%, transparent 72%);
+}
+@media (min-width: 1280px) {
+  .page-hero-network {
+    display: block;
+  }
+}
+.page-hero-backdrop[data-paused="true"] *,
+.page-hero-backdrop[data-paused="true"] {
+  animation-play-state: paused;
+}
+@media (prefers-reduced-motion: reduce) {
+  .page-hero-glow,
+  .page-hero-backdrop .hero-static-orbits {
+    animation: none;
+  }
+}
+
+/* ── Cards on every page: same hover as the home ──
+ * --pc ("r g b") is the product colour, inherited from the page root;
+ * .no-glow opts a block out (e.g. the contact form). */
+:root {
+  --pc: 59 130 246;
+}
+.glass-card:not(.no-glow),
+.glass-card-hover:not(.no-glow) {
+  position: relative;
+  isolation: isolate;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease, border-color 0.35s ease,
+    background-color 0.3s ease;
+}
+.glass-card:not(.no-glow)::before,
+.glass-card-hover:not(.no-glow)::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: radial-gradient(380px circle at var(--mx, 50%) var(--my, 0%), rgb(var(--pc) / 0.14), transparent 65%);
+  opacity: 0;
+  transition: opacity 0.35s ease;
+  pointer-events: none;
+}
+.glass-card:not(.no-glow)::after,
+.glass-card-hover:not(.no-glow)::after {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  padding: 1px;
+  background: radial-gradient(240px circle at var(--mx, 50%) var(--my, 0%), rgb(var(--pc) / 0.9), transparent 70%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  opacity: 0;
+  transition: opacity 0.35s ease;
+  pointer-events: none;
+}
+@media (hover: hover) and (pointer: fine) {
+  .glass-card:not(.no-glow):hover,
+  .glass-card-hover:not(.no-glow):hover {
+    transform: translateY(-4px);
+    border-color: rgb(var(--pc) / 0.45) !important;
+    box-shadow: 0 24px 50px -24px rgb(var(--pc) / 0.6);
+  }
+  .glass-card:not(.no-glow):hover::before,
+  .glass-card:not(.no-glow):hover::after,
+  .glass-card-hover:not(.no-glow):hover::before,
+  .glass-card-hover:not(.no-glow):hover::after {
+    opacity: 1;
+  }
+}
+a.glass-card:active,
+a.glass-card-hover:active,
+button.glass-card-hover:active {
+  transform: scale(0.99);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal-group .reveal-item {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+  .reveal.reveal-left,
+  .reveal.reveal-right {
+    transform: none;
+  }
+  .glass-card,
+  .glass-card-hover,
+  .glass-card::before,
+  .glass-card::after,
+  .glass-card-hover::before,
+  .glass-card-hover::after {
+    transition: none !important;
+  }
+  .glass-card:hover,
+  .glass-card-hover:hover {
+    transform: none !important;
+  }
+}
+/* light theme: a clean edge, so the header text never sits on a fading background */
+.ambient-light .page-hero-backdrop {
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+/* Page header content: entrance starts on load, not on scroll, so the
+ * headline paints in the first frames (LCP) while still easing in. */
+.page-hero .reveal,
+.page-hero .reveal.reveal-left,
+.page-hero .reveal.reveal-right {
+  opacity: 1;
+  transform: none;
+  transition: none;
+  animation: page-hero-in 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: var(--reveal-delay, 0ms);
+}
+html:not(.fonts-ready) .page-hero .reveal {
+  opacity: 0 !important;
+  animation-play-state: paused;
+}
+@keyframes page-hero-in {
+  from {
+    opacity: 0.01;
+    transform: translate3d(0, 14px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .page-hero .reveal,
+  .page-hero .reveal.reveal-left,
+  .page-hero .reveal.reveal-right {
+    animation: none;
   }
 }

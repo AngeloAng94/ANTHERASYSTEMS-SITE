@@ -15,8 +15,6 @@ import { useEffect, useRef, useState } from "react";
 import ProductLogo from "@/components/ProductLogo";
 import HeroSection from "@/components/hero/HeroSection";
 import Reveal from "@/components/motion/Reveal";
-import AmbientBackground from "@/components/motion/AmbientBackground";
-import usePointerGlow from "@/components/motion/usePointerGlow";
 import { useTheme } from "@/contexts/ThemeContext";
 import { useLanguage } from "@/contexts/LanguageContext";
 
@@ -163,8 +161,6 @@ export default function Home() {
   const { theme } = useTheme();
   const { t } = useLanguage();
   const isDark = theme === "dark";
-  const rootRef = useRef<HTMLDivElement>(null);
-  usePointerGlow(rootRef);
 
   // Sections are translucent so the ambient layer shows through; they still alternate subtly.
   const bg1 = isDark ? "transparent" : "rgba(248,250,252,0.55)";
@@ -197,8 +193,8 @@ export default function Home() {
     },
     {
       href: "/govern-ai",
-      color: "#6366f1",
-      rgb: "99 102 241",
+      color: "#2B78D6",
+      rgb: "43 120 214",
       tag: t("home.products.gov.tag"),
       name: t("home.products.gov.name"),
       desc: t("home.products.gov.desc"),
@@ -230,8 +226,8 @@ export default function Home() {
     },
     {
       href: "/agent-aier",
-      color: "#10b981",
-      rgb: "16 185 129",
+      color: "#8B5CF6",
+      rgb: "139 92 246",
       tag: t("home.products.aa.tag"),
       name: t("home.products.aa.name"),
       desc: t("home.products.aa.desc"),
@@ -242,7 +238,7 @@ export default function Home() {
       fallback: (
         <span
           className="inline-flex items-center justify-center h-12 w-12 rounded-lg shrink-0"
-          style={{ background: "linear-gradient(135deg, #10b981, #14b8a6)" }}
+          style={{ background: "linear-gradient(135deg, #8B5CF6, #3B82F6)" }}
         >
           <Bot className="w-6 h-6 text-white" />
         </span>
@@ -251,10 +247,7 @@ export default function Home() {
   ];
 
   return (
-    <div ref={rootRef} className={`relative isolate ${isDark ? "ambient-dark" : "ambient-light"}`}>
-      {/* Ambient layer behind everything below the hero */}
-      <AmbientBackground coverId="home-hero" />
-
+    <div>
       {/* HERO — interactive 3D network, lazy-loaded with static fallback */}
       <HeroSection />
 

@@ -42,9 +42,10 @@ export default function Navbar() {
 
   const isActive = (href: string) => location === href;
   const themeDark = theme === "dark";
-  // The home hero is always dark: while the transparent bar sits over it,
-  // use the dark-theme colours so links stay legible in light mode too.
-  const overDarkHero = location === "/" && !scrolled;
+  // Every page opens with a dark header (home hero or page hero): while the
+  // transparent bar sits over it, use the dark-theme colours so links stay
+  // legible in light mode too.
+  const overDarkHero = !scrolled;
   const isDark = themeDark || overDarkHero;
 
   return (

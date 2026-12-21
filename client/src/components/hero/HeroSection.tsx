@@ -252,6 +252,7 @@ export default function HeroSection() {
       <section
         ref={sectionRef}
         id="home-hero"
+        data-ambient-cover
         className="hero-anthera relative isolate flex items-center overflow-hidden text-white"
         aria-labelledby="hero-title"
         onPointerMove={handlePointerMove}

@@ -1,47 +1,27 @@
-import { motion } from "framer-motion";
-import type { ReactNode } from "react";
+/*
+ * Scroll reveal used by every page. Same engine as the home (Reveal):
+ * fade + small rise, once, driven by one shared IntersectionObserver and
+ * CSS transitions on opacity/transform. With prefers-reduced-motion the CSS
+ * shows everything immediately. The props API is unchanged.
+ */
+
+import { useEffect, useRef, type ReactNode } from "react";
+import Reveal, { observeReveal } from "@/components/motion/Reveal";
 
 interface AnimatedSectionProps {
   children: ReactNode;
   className?: string;
+  /** Delay in seconds (kept for compatibility with the old API). */
   delay?: number;
   direction?: "up" | "left" | "right" | "none";
 }
 
-export default function AnimatedSection({
-  children,
-  className = "",
-  delay = 0,
-  direction = "up",
-}: AnimatedSectionProps) {
-  const getInitial = () => {
-    switch (direction) {
-      case "up": return { opacity: 0, y: 40 };
-      case "left": return { opacity: 0, x: -40 };
-      case "right": return { opacity: 0, x: 40 };
-      case "none": return { opacity: 0 };
-    }
-  };
-
-  const getAnimate = () => {
-    switch (direction) {
-      case "up": return { opacity: 1, y: 0 };
-      case "left": return { opacity: 1, x: 0 };
-      case "right": return { opacity: 1, x: 0 };
-      case "none": return { opacity: 1 };
-    }
-  };
-
+export default function AnimatedSection({ children, className = "", delay = 0, direction = "up" }: AnimatedSectionProps) {
+  const dirClass = direction === "up" ? "" : `reveal-${direction}`;
   return (
-    <motion.div
-      initial={getInitial()}
-      whileInView={getAnimate()}
-      viewport={{ once: true, margin: "-80px" }}
-      transition={{ duration: 0.7, delay, ease: [0.25, 0.46, 0.45, 0.94] }}
-      className={className}
-    >
+    <Reveal className={`${dirClass} ${className}`} delay={Math.round(delay * 1000)}>
       {children}
-    </motion.div>
+    </Reveal>
   );
 }
 
@@ -54,38 +34,24 @@ export function StaggerContainer({
   className?: string;
   staggerDelay?: number;
 }) {
+  const ref = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    el.querySelectorAll<HTMLElement>(".reveal-item").forEach((item, i) => {
+      item.style.setProperty("--reveal-delay", `${Math.round(i * staggerDelay * 1000)}ms`);
+    });
+    return observeReveal(el);
+  }, [staggerDelay]);
+
   return (
-    <motion.div
-      initial="hidden"
-      whileInView="visible"
-      viewport={{ once: true, margin: "-80px" }}
-      variants={{
-        hidden: {},
-        visible: { transition: { staggerChildren: staggerDelay } },
-      }}
-      className={className}
-    >
+    <div ref={ref} className={`reveal-group ${className}`}>
       {children}
-    </motion.div>
+    </div>
   );
 }
 
-export function StaggerItem({
-  children,
-  className = "",
-}: {
-  children: ReactNode;
-  className?: string;
-}) {
-  return (
-    <motion.div
-      variants={{
-        hidden: { opacity: 0, y: 30 },
-        visible: { opacity: 1, y: 0, transition: { duration: 0.6, ease: [0.25, 0.46, 0.45, 0.94] } },
-      }}
-      className={className}
-    >
-      {children}
-    </motion.div>
-  );
+export function StaggerItem({ children, className = "" }: { children: ReactNode; className?: string }) {
+  return <div className={`reveal-item ${className}`}>{children}</div>;
 }

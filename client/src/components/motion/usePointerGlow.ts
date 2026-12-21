@@ -1,11 +1,13 @@
 /*
- * Mouse-following highlight for elements marked with `data-glow`
- * (glass buttons, product cards). Writes --mx / --my in px on the hovered
+ * Mouse-following highlight for cards and glass buttons (`data-glow`,
+ * `.glass-card`, `.glass-card-hover`). Writes --mx / --my in px on the hovered
  * element, at most once per animation frame. Mouse and pen only: on touch
  * nothing happens, so there is no sticky hover.
  */
 
 import { useEffect, type RefObject } from "react";
+
+const GLOW_SELECTOR = "[data-glow], .glass-card, .glass-card-hover";
 
 export default function usePointerGlow(rootRef: RefObject<HTMLElement | null>) {
   useEffect(() => {
@@ -28,7 +30,7 @@ export default function usePointerGlow(rootRef: RefObject<HTMLElement | null>) {
 
     const onMove = (e: PointerEvent) => {
       if (e.pointerType === "touch") return;
-      target = (e.target as Element | null)?.closest<HTMLElement>("[data-glow]") ?? null;
+      target = (e.target as Element | null)?.closest<HTMLElement>(GLOW_SELECTOR) ?? null;
       if (!target) return;
       x = e.clientX;
       y = e.clientY;
