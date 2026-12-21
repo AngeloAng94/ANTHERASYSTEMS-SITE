@@ -1,5 +1,5 @@
 /*
- * ANTHERA Learn — Product Page
+ * ANTHERA AntheraLearn — Product Page
  * Accent: #06b6d4 (cyan) → #3b82f6 gradient
  * Aligned with live product: https://ai-mastery-lab-4.preview.emergentagent.com/
  */
@@ -23,6 +23,7 @@ import {
 } from "lucide-react";
 import AnimatedSection, { StaggerContainer, StaggerItem } from "@/components/AnimatedSection";
 import ProductLogo from "@/components/ProductLogo";
+import { PageHeroBackdrop, StatusChip } from "@/components/PageHero";
 import { useTheme } from "@/contexts/ThemeContext";
 import { useLanguage } from "@/contexts/LanguageContext";
 
@@ -86,10 +87,15 @@ export default function AntheraLearn() {
     window.open(APP_DEMO, "_blank", "noopener,noreferrer");
   };
 
-  const bg1 = isDark ? "#020617" : "#f8fafc";
-  const bg2 = isDark ? "#0f172a" : "#f1f5f9";
+  const bg1 = isDark ? "transparent" : "rgba(248,250,252,0.55)";
+  const bg2 = isDark ? "rgba(255,255,255,0.018)" : "rgba(241,245,249,0.7)";
   const textPrimary = isDark ? "text-white" : "text-[#0f172a]";
   const textSecondary = isDark ? "text-[#94a3b8]" : "text-[#64748b]";
+  // Page header: always dark, like the home hero (readable in both themes)
+  const heroDark = true;
+  const heroText = "text-white";
+  const heroMuted = "text-[#AEBBD3]";
+  const heroGradientStyle = gradientStyle;
 
   const features = [
     { icon: UserCheck, title: t("al.f1.title"), desc: t("al.f1.desc") },
@@ -151,20 +157,12 @@ export default function AntheraLearn() {
   ];
 
   return (
-    <div>
+    <div style={{ ["--pc" as string]: "6 182 212" }}>
       {/* ── HERO ── */}
-      <section className="relative min-h-[85vh] flex items-center overflow-hidden">
-        <div className="absolute inset-0" style={{ background: bg1 }}>
-          <div
-            className="absolute inset-0 opacity-30"
-            style={{
-              background:
-                "radial-gradient(circle at 20% 30%, rgba(6,182,212,0.18), transparent 50%), radial-gradient(circle at 80% 70%, rgba(59,130,246,0.18), transparent 50%)",
-            }}
-          />
-        </div>
+      <section data-ambient-cover className="page-hero relative isolate min-h-[85vh] flex items-center overflow-hidden">
+        <PageHeroBackdrop accent="antheralearn" network={false} />
 
-        <div className="container relative z-10 pt-32 pb-20">
+        <div className="container relative z-10 pt-28 md:pt-32 pb-20">
           <div className="grid grid-cols-1 lg:grid-cols-[1.1fr_1fr] gap-10 lg:gap-14 items-start">
             {/* ── LEFT: Hero copy ── */}
             <div>
@@ -192,7 +190,7 @@ export default function AntheraLearn() {
                     borderColor: "rgba(6,182,212,0.25)",
                   }}
                 >
-                  ANTHERA LEARN
+                  ANTHERALEARN
                 </span>
                 <span
                   className="font-mono-brand text-[11px] tracking-wider px-3 py-1.5 rounded-md border inline-flex items-center gap-1.5"
@@ -205,20 +203,21 @@ export default function AntheraLearn() {
                   <Sparkles className="w-3 h-3" />
                   {t("al.badge")}
                 </span>
+                <StatusChip kind="beta" label={t("status.beta")} />
               </span>
             </AnimatedSection>
 
             <AnimatedSection delay={0.1}>
               <h1
-                className={`font-display font-bold text-4xl sm:text-5xl md:text-6xl leading-[1.1] mb-6 ${textPrimary}`}
+                className={`font-display font-bold text-4xl sm:text-5xl md:text-6xl leading-[1.1] mb-6 ${heroText}`}
               >
                 {t("al.hero.title1")}{" "}
-                <span style={gradientStyle}>{t("al.hero.title2")}</span>
+                <span style={heroGradientStyle}>{t("al.hero.title2")}</span>
               </h1>
             </AnimatedSection>
 
             <AnimatedSection delay={0.2}>
-              <p className={`text-lg md:text-xl leading-relaxed max-w-2xl mb-10 ${textSecondary}`}>
+              <p className={`text-lg md:text-xl leading-relaxed max-w-2xl mb-10 ${heroMuted}`}>
                 {t("al.hero.desc")}
               </p>
             </AnimatedSection>
@@ -257,7 +256,7 @@ export default function AntheraLearn() {
             </AnimatedSection>
 
             <AnimatedSection delay={0.4}>
-              <div className={`flex flex-wrap items-center gap-x-5 gap-y-2 text-xs ${textSecondary}`}>
+              <div className={`flex flex-wrap items-center gap-x-5 gap-y-2 text-xs ${heroMuted}`}>
                 <span className="inline-flex items-center gap-1.5">
                   <BookOpen className="w-3.5 h-3.5" style={{ color: ACCENT }} />
                   {t("al.hero.meta1")}
@@ -277,7 +276,7 @@ export default function AntheraLearn() {
               <div
                 className="mt-6 inline-flex items-center gap-2 px-3 py-1.5 rounded-md text-[11px] font-mono-brand tracking-wider"
                 style={{
-                  background: isDark ? "rgba(245,158,11,0.08)" : "rgba(245,158,11,0.10)",
+                  background: heroDark ? "rgba(245,158,11,0.08)" : "rgba(245,158,11,0.10)",
                   border: "1px solid rgba(245,158,11,0.25)",
                   color: "#f59e0b",
                 }}
@@ -293,13 +292,13 @@ export default function AntheraLearn() {
               <div
                 className="rounded-2xl p-6 md:p-7 backdrop-blur-xl"
                 style={{
-                  background: isDark
+                  background: heroDark
                     ? "linear-gradient(135deg, rgba(2,6,23,0.85), rgba(15,23,42,0.85))"
                     : "linear-gradient(135deg, rgba(255,255,255,0.95), rgba(248,250,252,0.95))",
-                  border: isDark
+                  border: heroDark
                     ? "1px solid rgba(6,182,212,0.25)"
                     : "1px solid rgba(6,182,212,0.20)",
-                  boxShadow: isDark
+                  boxShadow: heroDark
                     ? "0 24px 60px -20px rgba(6,182,212,0.25), 0 0 0 1px rgba(6,182,212,0.05) inset"
                     : "0 24px 60px -20px rgba(6,182,212,0.18)",
                 }}
@@ -313,13 +312,13 @@ export default function AntheraLearn() {
                   >
                     <Sparkles className="w-4 h-4" style={{ color: ACCENT }} />
                   </div>
-                  <h3 className={`font-display font-semibold text-sm ${textPrimary}`}>
+                  <h3 className={`font-display font-semibold text-sm ${heroText}`}>
                     {t("al.exercise.title")}
                   </h3>
                 </div>
 
                 {/* Intro */}
-                <p className={`text-sm leading-relaxed mb-3 ${textSecondary}`}>
+                <p className={`text-sm leading-relaxed mb-3 ${heroMuted}`}>
                   {t("al.exercise.intro")}
                 </p>
 
@@ -327,9 +326,9 @@ export default function AntheraLearn() {
                 <div
                   className="rounded-lg px-3 py-2.5 mb-4 font-mono-brand text-sm"
                   style={{
-                    background: isDark ? "rgba(15,23,42,0.7)" : "rgba(15,23,42,0.05)",
-                    border: isDark ? "1px solid rgba(255,255,255,0.08)" : "1px solid rgba(0,0,0,0.08)",
-                    color: isDark ? "#cbd5e1" : "#334155",
+                    background: heroDark ? "rgba(15,23,42,0.7)" : "rgba(15,23,42,0.05)",
+                    border: heroDark ? "1px solid rgba(255,255,255,0.08)" : "1px solid rgba(0,0,0,0.08)",
+                    color: heroDark ? "#cbd5e1" : "#334155",
                   }}
                 >
                   &ldquo;{t("al.exercise.prompt")}&rdquo;
@@ -346,13 +345,13 @@ export default function AntheraLearn() {
                   rows={4}
                   data-testid="al-exercise-textarea"
                   className={`w-full rounded-lg px-3.5 py-3 text-sm resize-none focus:outline-none transition-colors ${
-                    isDark ? "text-white placeholder:text-[#64748b]" : "text-[#0f172a] placeholder:text-[#94a3b8]"
+                    heroDark ? "text-white placeholder:text-[#64748b]" : "text-[#0f172a] placeholder:text-[#94a3b8]"
                   }`}
                   style={{
-                    background: isDark ? "rgba(2,6,23,0.5)" : "rgba(255,255,255,0.7)",
+                    background: heroDark ? "rgba(2,6,23,0.5)" : "rgba(255,255,255,0.7)",
                     border: exerciseError
                       ? "1px solid #ef4444"
-                      : isDark
+                      : heroDark
                       ? "1px solid rgba(255,255,255,0.10)"
                       : "1px solid rgba(0,0,0,0.10)",
                   }}
@@ -371,15 +370,15 @@ export default function AntheraLearn() {
                       style={{
                         background: c.ok
                           ? "rgba(16,185,129,0.10)"
-                          : isDark
+                          : heroDark
                           ? "rgba(255,255,255,0.03)"
                           : "rgba(0,0,0,0.03)",
                         border: c.ok
                           ? "1px solid rgba(16,185,129,0.30)"
-                          : isDark
+                          : heroDark
                           ? "1px solid rgba(255,255,255,0.06)"
                           : "1px solid rgba(0,0,0,0.06)",
-                        color: c.ok ? "#10b981" : isDark ? "#64748b" : "#94a3b8",
+                        color: c.ok ? "#10b981" : heroDark ? "#64748b" : "#94a3b8",
                       }}
                       data-testid={`al-exercise-check-${i + 1}`}
                     >
@@ -431,7 +430,7 @@ export default function AntheraLearn() {
 
                 {/* Hint */}
                 <p
-                  className={`text-[11px] leading-relaxed mt-4 inline-flex items-start gap-1.5 ${textSecondary}`}
+                  className={`text-[11px] leading-relaxed mt-4 inline-flex items-start gap-1.5 ${heroMuted}`}
                 >
                   <Bot className="w-3 h-3 mt-0.5 shrink-0" style={{ color: ACCENT }} />
                   <span>{t("al.exercise.hint")}</span>

@@ -2,7 +2,7 @@
  * ANTHERA agentAIer — Product Page
  * Faithful clone of the live landing (https://witty-llamas-wonder.freebuff.dev/),
  * restyled with the ANTHERA site design system (theme-aware, IT/EN).
- * Accent: #10b981 (emerald) → #14b8a6 (teal).
+ * Accent: #8B5CF6 (agent violet) → #3B82F6 (blue).
  * Every "try the product" button opens the real app.
  */
 
@@ -26,12 +26,15 @@ import {
 } from "lucide-react";
 import AnimatedSection, { StaggerContainer, StaggerItem } from "@/components/AnimatedSection";
 import ProductLogo from "@/components/ProductLogo";
+import { PageHeroBackdrop, StatusChip } from "@/components/PageHero";
 import { useTheme } from "@/contexts/ThemeContext";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { AGENTAIER_URL } from "@/const";
 
-const ACCENT = "#10b981";
-const ACCENT_2 = "#14b8a6";
+const ACCENT = "#8B5CF6";
+const ACCENT_2 = "#3B82F6";
+/* Buttons with white text: deeper violet → blue keeps contrast above 4.5:1 */
+const BTN_GRADIENT = "linear-gradient(135deg, #7C3AED, #2563EB)";
 const gradientStyle = {
   background: `linear-gradient(135deg, ${ACCENT}, ${ACCENT_2})`,
   WebkitBackgroundClip: "text",
@@ -43,13 +46,18 @@ export default function AgentAIer() {
   const { t } = useLanguage();
   const isDark = theme === "dark";
 
-  const bg1 = isDark ? "#020617" : "#f8fafc";
-  const bg2 = isDark ? "#0f172a" : "#f1f5f9";
+  const bg1 = isDark ? "transparent" : "rgba(248,250,252,0.55)";
+  const bg2 = isDark ? "rgba(255,255,255,0.018)" : "rgba(241,245,249,0.7)";
   const textPrimary = isDark ? "text-white" : "text-[#0f172a]";
   const textSecondary = isDark ? "text-[#94a3b8]" : "text-[#64748b]";
+  // Page header: always dark, like the home hero (readable in both themes)
+  const heroDark = true;
+  const heroText = "text-white";
+  const heroMuted = "text-[#AEBBD3]";
+  const heroGradientStyle = gradientStyle;
   const cardStyle = {
     background: isDark ? "rgba(2,6,23,0.9)" : "rgba(255,255,255,0.9)",
-    border: isDark ? `1px solid rgba(16,185,129,0.22)` : `1px solid rgba(16,185,129,0.15)`,
+    border: isDark ? `1px solid rgba(139,92,246,0.22)` : `1px solid rgba(139,92,246,0.15)`,
   };
 
   const navItems = [
@@ -108,29 +116,21 @@ export default function AgentAIer() {
   const agentItems = [1, 2, 3, 4, 5].map((i) => t(`aa.compare.agent.i${i}`));
 
   return (
-    <div>
+    <div style={{ ["--pc" as string]: "139 92 246" }}>
       {/* ── HERO ── */}
-      <section className="relative min-h-[85vh] flex items-center overflow-hidden">
-        <div className="absolute inset-0" style={{ background: bg1 }}>
-          <div
-            className="absolute inset-0 opacity-40"
-            style={{
-              background:
-                "radial-gradient(circle at 20% 30%, rgba(16,185,129,0.18), transparent 50%), radial-gradient(circle at 80% 70%, rgba(20,184,166,0.18), transparent 50%)",
-            }}
-          />
-        </div>
+      <section data-ambient-cover className="page-hero relative isolate min-h-[85vh] flex items-center overflow-hidden">
+        <PageHeroBackdrop accent="agentaier" />
 
-        <div className="container relative z-10 pt-32 pb-20">
+        <div className="container relative z-10 pt-28 md:pt-32 pb-20">
           <div className="max-w-4xl">
             <AnimatedSection>
-              <nav className={`hidden md:flex items-center gap-1 mb-8 text-sm ${textSecondary}`}>
+              <nav className={`hidden md:flex items-center gap-1 mb-8 text-sm ${heroMuted}`}>
                 {navItems.map((item) => (
                   <a
                     key={item.href}
                     href={item.href}
                     className={`px-3 py-1.5 rounded-lg transition-colors ${
-                      isDark ? "hover:text-white hover:bg-white/[0.06]" : "hover:text-[#0f172a] hover:bg-black/[0.04]"
+                      heroDark ? "hover:text-white hover:bg-white/[0.06]" : "hover:text-[#0f172a] hover:bg-black/[0.04]"
                     }`}
                   >
                     {item.label}
@@ -156,30 +156,31 @@ export default function AgentAIer() {
                   }
                 />
                 <span className="font-display font-bold text-lg tracking-wide">
-                  <span className={textPrimary}>AgentAIer</span>{" "}
-                  <span className={`font-normal text-sm ${textSecondary}`}>by ANTHERA</span>
+                  <span className={heroText}>agentAIer</span>{" "}
+                  <span className={`font-normal text-sm ${heroMuted}`}>by ANTHERA</span>
                 </span>
                 <span
                   className="font-mono-brand text-[11px] tracking-wider px-3 py-1.5 rounded-md border"
                   style={{
                     color: ACCENT,
-                    background: "rgba(16,185,129,0.10)",
-                    borderColor: "rgba(16,185,129,0.25)",
+                    background: "rgba(139,92,246,0.10)",
+                    borderColor: "rgba(139,92,246,0.25)",
                   }}
                 >
                   {t("aa.badge")}
                 </span>
+                <StatusChip kind="demo" label={t("home.hero3d.aa.status")} />
               </span>
             </AnimatedSection>
 
             <AnimatedSection delay={0.1}>
-              <h1 className={`font-display font-bold text-4xl sm:text-5xl md:text-6xl leading-[1.1] mb-6 ${textPrimary}`}>
-                {t("aa.h1a")} <span style={gradientStyle}>{t("aa.h1b")}</span>
+              <h1 className={`font-display font-bold text-4xl sm:text-5xl md:text-6xl leading-[1.1] mb-6 ${heroText}`}>
+                {t("aa.h1a")} <span style={heroGradientStyle}>{t("aa.h1b")}</span>
               </h1>
             </AnimatedSection>
 
             <AnimatedSection delay={0.2}>
-              <p className={`text-lg md:text-xl leading-relaxed max-w-2xl mb-10 ${textSecondary}`}>
+              <p className={`text-lg md:text-xl leading-relaxed max-w-2xl mb-10 ${heroMuted}`}>
                 {t("aa.subtitle")}
               </p>
             </AnimatedSection>
@@ -193,8 +194,8 @@ export default function AgentAIer() {
                   data-testid="aa-hero-cta-demo"
                   className="px-8 py-3.5 rounded-lg font-display font-semibold text-sm inline-flex items-center gap-2 text-white transition-transform hover:translate-y-[-1px]"
                   style={{
-                    background: `linear-gradient(135deg, ${ACCENT}, ${ACCENT_2})`,
-                    boxShadow: "0 10px 30px -10px rgba(16,185,129,0.5)",
+                    background: BTN_GRADIENT,
+                    boxShadow: "0 10px 30px -10px rgba(139,92,246,0.5)",
                   }}
                 >
                   <Zap className="w-4 h-4" />
@@ -203,7 +204,7 @@ export default function AgentAIer() {
                 <a
                   href="#aa-how"
                   className="px-8 py-3.5 rounded-lg font-display font-semibold text-sm inline-flex items-center gap-2 border transition-colors"
-                  style={{ color: ACCENT, borderColor: "rgba(16,185,129,0.4)" }}
+                  style={{ color: ACCENT, borderColor: "rgba(139,92,246,0.4)" }}
                 >
                   {t("aa.howItWorks")}
                 </a>
@@ -221,7 +222,7 @@ export default function AgentAIer() {
             </AnimatedSection>
 
             <AnimatedSection delay={0.4}>
-              <p className={`text-xs max-w-xl leading-relaxed ${textSecondary}`}>{t("aa.demoHint")}</p>
+              <p className={`text-xs max-w-xl leading-relaxed ${heroMuted}`}>{t("aa.demoHint")}</p>
             </AnimatedSection>
           </div>
         </div>
@@ -300,7 +301,7 @@ export default function AgentAIer() {
                   <div className="flex items-center justify-between mb-4">
                     <span
                       className="inline-flex items-center justify-center w-8 h-8 rounded-lg font-display font-bold text-sm"
-                      style={{ background: "rgba(16,185,129,0.12)", color: ACCENT }}
+                      style={{ background: "rgba(139,92,246,0.12)", color: ACCENT }}
                     >
                       {i + 1}
                     </span>
@@ -331,7 +332,7 @@ export default function AgentAIer() {
                 <div className="glass-card-hover p-7 h-full" style={cardStyle}>
                   <div
                     className="w-11 h-11 rounded-xl flex items-center justify-center mb-4"
-                    style={{ background: "rgba(16,185,129,0.12)" }}
+                    style={{ background: "rgba(139,92,246,0.12)" }}
                   >
                     <f.icon className="w-5 h-5" style={{ color: ACCENT }} />
                   </div>
@@ -361,16 +362,16 @@ export default function AgentAIer() {
             {modes.map((m) => (
               <StaggerItem key={m.title}>
                 <div
-                  className={`glass-card p-8 h-full ${m.highlighted ? "shadow-[0_0_40px_rgba(16,185,129,0.18)]" : ""}`}
+                  className={`glass-card p-8 h-full ${m.highlighted ? "shadow-[0_0_40px_rgba(139,92,246,0.18)]" : ""}`}
                   style={{
                     background: cardStyle.background,
-                    border: m.highlighted ? "1px solid rgba(16,185,129,0.5)" : cardStyle.border,
+                    border: m.highlighted ? "1px solid rgba(139,92,246,0.5)" : cardStyle.border,
                   }}
                 >
                   <div className="flex items-center gap-3 mb-4">
                     <div
                       className="w-11 h-11 rounded-xl flex items-center justify-center"
-                      style={{ background: "rgba(16,185,129,0.12)" }}
+                      style={{ background: "rgba(139,92,246,0.12)" }}
                     >
                       <m.icon className="w-5 h-5" style={{ color: ACCENT }} />
                     </div>
@@ -416,7 +417,7 @@ export default function AgentAIer() {
                   <div className="flex items-start gap-4">
                     <div
                       className="w-11 h-11 rounded-xl flex items-center justify-center shrink-0"
-                      style={{ background: "rgba(16,185,129,0.10)" }}
+                      style={{ background: "rgba(139,92,246,0.10)" }}
                     >
                       <item.icon className="w-5 h-5" style={{ color: ACCENT }} />
                     </div>
@@ -471,8 +472,8 @@ export default function AgentAIer() {
                 className="glass-card p-8 h-full"
                 style={{
                   background: cardStyle.background,
-                  border: "1px solid rgba(16,185,129,0.4)",
-                  boxShadow: "0 0 40px rgba(16,185,129,0.10)",
+                  border: "1px solid rgba(139,92,246,0.4)",
+                  boxShadow: "0 0 40px rgba(139,92,246,0.10)",
                 }}
               >
                 <h3 className="font-display font-semibold text-base mb-6" style={{ color: ACCENT }}>
@@ -517,8 +518,8 @@ export default function AgentAIer() {
                 data-testid="aa-final-cta"
                 className="px-8 py-3.5 rounded-lg font-display font-semibold text-sm inline-flex items-center gap-2 text-white transition-transform hover:translate-y-[-1px]"
                 style={{
-                  background: `linear-gradient(135deg, ${ACCENT}, ${ACCENT_2})`,
-                  boxShadow: "0 10px 30px -10px rgba(16,185,129,0.5)",
+                  background: BTN_GRADIENT,
+                  boxShadow: "0 10px 30px -10px rgba(139,92,246,0.5)",
                 }}
               >
                 {t("aa.cta.button")}
@@ -527,7 +528,7 @@ export default function AgentAIer() {
               <a
                 href="#aa-how"
                 className="px-8 py-3.5 rounded-lg font-display font-semibold text-sm inline-flex items-center gap-2 border transition-colors"
-                style={{ color: ACCENT, borderColor: "rgba(16,185,129,0.4)" }}
+                style={{ color: ACCENT, borderColor: "rgba(139,92,246,0.4)" }}
               >
                 {t("aa.cta.secondary")}
               </a>
