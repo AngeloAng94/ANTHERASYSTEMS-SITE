@@ -141,10 +141,12 @@ export default function AgentAIer() {
 
             <AnimatedSection>
               <span className="inline-flex items-center gap-3 mb-6 flex-wrap">
+                {/* Official horizontal logo: the mark alone is too close to the ANTHERA "A" in the
+                    navbar. Dark-background variant in both themes, since this header is always dark. */}
                 <ProductLogo
-                  src="/products/agent-aier-mark.svg"
+                  src="/products/agent-aier.svg"
                   alt="agentAIer"
-                  className="h-12 w-12 rounded-xl shrink-0 object-contain"
+                  className="h-10 w-auto max-w-full aspect-[1055/178] shrink-0 object-contain"
                   fallback={
                     <span
                       className="inline-flex items-center justify-center h-12 w-12 rounded-xl text-white"
