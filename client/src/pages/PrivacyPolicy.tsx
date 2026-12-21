@@ -1,16 +1,21 @@
+import { PageHeroBackdrop } from "@/components/PageHero";
 import { useTheme } from "@/contexts/ThemeContext";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { Link } from "wouter";
+import AnimatedSection from "@/components/AnimatedSection";
 
 export default function PrivacyPolicy() {
   const { theme } = useTheme();
   const { t } = useLanguage();
   const isDark = theme === "dark";
 
-  const bg = isDark ? "#020617" : "#f8fafc";
   const textPrimary = isDark ? "text-white" : "text-[#0f172a]";
   const textSecondary = isDark ? "text-[#94a3b8]" : "text-[#64748b]";
-  const cardBg = isDark ? "#0f172a" : "#ffffff";
+  // Page header: always dark, like the home hero (readable in both themes)
+  const heroDark = true;
+  const heroText = "text-white";
+  const heroMuted = "text-[#AEBBD3]";
+  const cardBg = isDark ? "rgba(7,10,22,0.82)" : "rgba(255,255,255,0.92)";
   const borderColor = isDark ? "#1e293b" : "#e2e8f0";
 
   const sections = [
@@ -24,22 +29,21 @@ export default function PrivacyPolicy() {
   ];
 
   return (
-    <div style={{ background: bg }} className={`min-h-screen ${textPrimary}`}>
+    <div className={`min-h-screen ${textPrimary}`}>
       {/* Hero */}
-      <section className="relative py-24 px-4 overflow-hidden">
-        <div className="absolute inset-0">
-          <div className={`absolute inset-0 ${isDark ? "bg-gradient-to-b from-[#020617] via-[#020617]/80 to-[#020617]" : "bg-gradient-to-b from-white/80 via-white/60 to-white"}`} />
-        </div>
+      <section data-ambient-cover className="page-hero relative isolate pt-36 pb-20 px-4 overflow-hidden">
+        <PageHeroBackdrop accent="brand" />
+
         <div className="container relative z-10 max-w-4xl mx-auto">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full border mb-6" style={{ borderColor, background: isDark ? "#0f172a" : "#f1f5f9" }}>
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full border mb-6" style={{ borderColor: "rgba(255,255,255,0.12)", background: "rgba(255,255,255,0.04)" }}>
             <span className="text-xs font-mono tracking-wider text-[#3b82f6]">{t("privacy.badge")}</span>
           </div>
-          <h1 className={`font-display font-bold text-4xl sm:text-5xl md:text-6xl leading-[1.1] mb-6 ${textPrimary}`}>
+          <h1 className={`font-display font-bold text-4xl sm:text-5xl md:text-6xl leading-[1.1] mb-6 ${heroText}`}>
             {t("privacy.title1")}{" "}
             <span className="gradient-text-blue">{t("privacy.title2")}</span>
           </h1>
-          <p className={`text-lg ${textSecondary} max-w-2xl`}>{t("privacy.subtitle")}</p>
-          <p className={`mt-4 text-sm ${textSecondary}`}>{t("privacy.updated")}</p>
+          <p className={`text-lg ${heroMuted} max-w-2xl`}>{t("privacy.subtitle")}</p>
+          <p className={`mt-4 text-sm ${heroMuted}`}>{t("privacy.updated")}</p>
           <p className="mt-3 text-xs font-mono text-[#f59e0b]">{t("privacy.owner.todo")}</p>
         </div>
       </section>
@@ -48,10 +52,12 @@ export default function PrivacyPolicy() {
       <section className="py-12 px-4">
         <div className="max-w-4xl mx-auto space-y-10">
           {sections.map((section, i) => (
-            <div key={i} className="rounded-2xl border p-8" style={{ background: cardBg, borderColor }}>
+            <AnimatedSection key={i}>
+            <div className="rounded-2xl border p-8 backdrop-blur-md" style={{ background: cardBg, borderColor }}>
               <h2 className={`font-display font-semibold text-2xl mb-4 ${textPrimary}`}>{section.title}</h2>
               {section.content}
             </div>
+            </AnimatedSection>
           ))}
 
           {/* CTA */}
