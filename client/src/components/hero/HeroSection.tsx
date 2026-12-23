@@ -319,7 +319,7 @@ export default function HeroSection() {
           {/* Content */}
           <div className="max-w-xl lg:max-w-none">
             <p className="hidden sm:block font-mono-brand text-[11px] tracking-[0.2em] uppercase text-[#8FB8E8] mb-5">
-              {t("home.hero.badge1")} · {t("home.hero.badge2")} · {t("home.hero.badge3")}
+              {t("home.hero.badge1")} · {t("home.hero.badge2")}
             </p>
             <h1
               id="hero-title"

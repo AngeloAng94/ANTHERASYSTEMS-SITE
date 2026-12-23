@@ -18,6 +18,15 @@ export default function PrivacyPolicy() {
   const cardBg = isDark ? "rgba(7,10,22,0.82)" : "rgba(255,255,255,0.92)";
   const borderColor = isDark ? "#1e293b" : "#e2e8f0";
 
+  // Sub-processors per service; texts are privacy.s8.<id>.data and .p1…pN
+  const providers = [
+    { id: "site", name: t("privacy.s8.site"), count: 2 },
+    { id: "pl", name: "PowerLeave", count: 4 },
+    { id: "gov", name: "GOVERN.AI", count: 3 },
+    { id: "al", name: "AntheraLearn", count: 4 },
+    { id: "aa", name: "agentAIer", count: 4 },
+  ];
+
   const sections = [
     { title: t("privacy.s1.title"), content: <p className={textSecondary}>{t("privacy.s1.text")}<br /><span className="mt-3 block font-mono text-[#3b82f6]">info@antherasystems.com</span></p> },
     { title: t("privacy.s2.title"), content: (<><p className={`mb-4 ${textSecondary}`}>{t("privacy.s2.intro")}</p><ul className={`space-y-2 ${textSecondary}`}>{[t("privacy.s2.i1"),t("privacy.s2.i2"),t("privacy.s2.i3"),t("privacy.s2.i4")].map((item,i)=><li key={i} className="flex items-center gap-3"><span className="w-1.5 h-1.5 rounded-full bg-[#3b82f6] flex-shrink-0" />{item}</li>)}</ul></>) },
@@ -26,6 +35,27 @@ export default function PrivacyPolicy() {
     { title: t("privacy.s5.title"), content: <p className={textSecondary}>{t("privacy.s5.text")}</p> },
     { title: t("privacy.s6.title"), content: (<><p className={`mb-4 ${textSecondary}`}>{t("privacy.s6.intro")}</p><ul className={`space-y-2 ${textSecondary}`}>{[t("privacy.s6.i1"),t("privacy.s6.i2"),t("privacy.s6.i3"),t("privacy.s6.i4"),t("privacy.s6.i5"),t("privacy.s6.i6")].map((item,i)=><li key={i} className="flex items-center gap-3"><span className="w-1.5 h-1.5 rounded-full bg-[#3b82f6] flex-shrink-0" />{item}</li>)}</ul></>) },
     { title: t("privacy.s7.title"), content: <p className={textSecondary}>{t("privacy.s7.text")}</p> },
+    { title: t("privacy.s8.title"), content: (
+      <div className={`space-y-6 ${textSecondary}`}>
+        <p>{t("privacy.s8.intro")}</p>
+        {providers.map((p) => (
+          <div key={p.id}>
+            <h3 className={`font-display font-semibold text-lg mb-1 ${textPrimary}`}>{p.name}</h3>
+            <p className="mb-3 text-sm">{t(`privacy.s8.${p.id}.data`)}</p>
+            <ul className="space-y-2">
+              {Array.from({ length: p.count }, (_, i) => (
+                <li key={i} className="flex items-start gap-3">
+                  <span className="w-1.5 h-1.5 rounded-full bg-[#3b82f6] flex-shrink-0 mt-2.5" />
+                  <span>{t(`privacy.s8.${p.id}.p${i + 1}`)}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
+        <p>{t("privacy.s8.transfer")}</p>
+        <p>{t("privacy.s8.retention")}</p>
+      </div>
+    ) },
   ];
 
   return (
