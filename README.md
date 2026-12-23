@@ -7,7 +7,7 @@ Official website for ANTHERA Systems — a European software company building mo
 ## Products
 
 - **PowerLeave** — HR & Team Management platform for leave and absence management
-- **GOVERN.AI** — Sovereign Control Plane for enterprise AI agent governance
+- **GOVERN.AI** — control plane for enterprise AI agent governance
 - **AntheraLearn** — AI education platform with an AI coach
 - **agentAIer** — AI Agent Operating System ([live landing](https://witty-llamas-wonder.freebuff.dev/))
 

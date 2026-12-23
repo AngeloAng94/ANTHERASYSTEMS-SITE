@@ -18,14 +18,28 @@ export default function PrivacyPolicy() {
   const cardBg = isDark ? "rgba(7,10,22,0.82)" : "rgba(255,255,255,0.92)";
   const borderColor = isDark ? "#1e293b" : "#e2e8f0";
 
-  // Sub-processors per service; texts are privacy.s8.<id>.data and .p1…pN
+  // Sub-processors per service; texts are privacy.s8.<id>.data, .p1…pN (active) and .i1…iN (not active by default)
   const providers = [
-    { id: "site", name: t("privacy.s8.site"), count: 2 },
-    { id: "pl", name: "PowerLeave", count: 4 },
-    { id: "gov", name: "GOVERN.AI", count: 3 },
-    { id: "al", name: "AntheraLearn", count: 4 },
-    { id: "aa", name: "agentAIer", count: 4 },
+    { id: "site", name: t("privacy.s8.site"), active: 2, idle: 0 },
+    { id: "pl", name: "PowerLeave", active: 2, idle: 2 },
+    { id: "gov", name: "GOVERN.AI", active: 2, idle: 2 },
+    { id: "al", name: "AntheraLearn", active: 4, idle: 0 },
+    { id: "aa", name: "agentAIer", active: 3, idle: 1 },
   ];
+  const providerList = (label: string, prefix: string, count: number) =>
+    count > 0 && (
+      <div className="mt-3">
+        <p className={`mb-1.5 text-sm font-semibold ${textPrimary}`}>{label}</p>
+        <ul className="space-y-2">
+          {Array.from({ length: count }, (_, i) => (
+            <li key={i} className="flex items-start gap-3">
+              <span className="w-1.5 h-1.5 rounded-full bg-[#3b82f6] flex-shrink-0 mt-2.5" />
+              <span>{t(`${prefix}${i + 1}`)}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+    );
 
   const sections = [
     { title: t("privacy.s1.title"), content: <p className={textSecondary}>{t("privacy.s1.text")}<br /><span className="mt-3 block font-mono text-[#3b82f6]">info@antherasystems.com</span></p> },
@@ -41,15 +55,9 @@ export default function PrivacyPolicy() {
         {providers.map((p) => (
           <div key={p.id}>
             <h3 className={`font-display font-semibold text-lg mb-1 ${textPrimary}`}>{p.name}</h3>
-            <p className="mb-3 text-sm">{t(`privacy.s8.${p.id}.data`)}</p>
-            <ul className="space-y-2">
-              {Array.from({ length: p.count }, (_, i) => (
-                <li key={i} className="flex items-start gap-3">
-                  <span className="w-1.5 h-1.5 rounded-full bg-[#3b82f6] flex-shrink-0 mt-2.5" />
-                  <span>{t(`privacy.s8.${p.id}.p${i + 1}`)}</span>
-                </li>
-              ))}
-            </ul>
+            <p className="text-sm">{t(`privacy.s8.${p.id}.data`)}</p>
+            {providerList(t("privacy.s8.active"), `privacy.s8.${p.id}.p`, p.active)}
+            {providerList(t("privacy.s8.idle"), `privacy.s8.${p.id}.i`, p.idle)}
           </div>
         ))}
         <p>{t("privacy.s8.transfer")}</p>
