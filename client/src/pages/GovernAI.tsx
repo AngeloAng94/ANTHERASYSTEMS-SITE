@@ -11,7 +11,7 @@ import { PageHeroBackdrop, StatusChip } from "@/components/PageHero";
 import { useTheme } from "@/contexts/ThemeContext";
 import { useLanguage } from "@/contexts/LanguageContext";
 
-const techStack = ["FastAPI (Python)", "React", "MongoDB", "EU-first Architecture", "Audit export CSV/PDF"];
+const techStack = ["FastAPI (Python)", "React", "MongoDB", "Audit export CSV/PDF"];
 
 export default function GovernAI() {
   const { theme } = useTheme();
@@ -45,12 +45,6 @@ export default function GovernAI() {
     { name: t("gov.std6.name"), color: "#06b6d4", desc: t("gov.std6.desc") },
   ];
 
-  const plans = [
-    { name: "Pro", desc: t("gov.pricing.pro"), price: t("pl.pricing.contact"), highlighted: false },
-    { name: "Business", desc: t("gov.pricing.business"), price: t("pl.pricing.contact"), highlighted: true },
-    { name: "Enterprise", desc: t("gov.pricing.enterprise"), price: t("pl.pricing.contact"), highlighted: false },
-  ];
-
   // Gradient headings: lighter on dark, deeper on light (contrast)
   const darkGradientStyle = { background: 'linear-gradient(135deg, #6FC3F6, #2B78D6)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent' };
   const gradientStyle = isDark ? darkGradientStyle : { background: 'linear-gradient(135deg, #2B78D6, #0E48B8)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent' };
@@ -66,14 +60,15 @@ export default function GovernAI() {
           <div className="max-w-4xl">
             <AnimatedSection>
               <span className="inline-flex items-center gap-3 mb-6 flex-wrap">
-                <ProductLogo
-                  src="/products/govern-ai.svg"
-                  alt="GOVERN.AI"
-                  className="h-12 w-auto rounded-lg"
-                  fallback={<span className={`font-display font-bold text-xl ${heroText}`}>GOVERN.AI</span>}
-                />
-                <span className="font-mono-brand text-[11px] tracking-wider text-[#2B78D6] bg-[#2B78D6]/10 px-3 py-1.5 rounded-md border border-[#2B78D6]/20">
-                  ANTHERA GOVERN.AI
+                {/* Same pattern as agentAIer: official logo, then only "by ANTHERA", on one line. */}
+                <span className="inline-flex items-center gap-3 max-w-full">
+                  <ProductLogo
+                    src="/products/govern-ai.svg"
+                    alt="GOVERN.AI"
+                    className="w-[184px] h-auto min-w-0 shrink aspect-[2270.4/800] object-contain"
+                    fallback={<span className={`font-display font-bold text-xl ${heroText}`}>GOVERN.AI</span>}
+                  />
+                  <span className={`font-display font-normal text-sm tracking-wide whitespace-nowrap shrink-0 ${heroMuted}`}>by ANTHERA</span>
                 </span>
                 <StatusChip kind="live" label={t("home.hero3d.gov.status")} />
               </span>
@@ -146,6 +141,7 @@ export default function GovernAI() {
               {t("gov.standards.title1")}{" "}
               <span style={gradientStyle}>{t("gov.standards.title2")}</span>
             </h2>
+            <p className={`text-base max-w-2xl mx-auto ${textSecondary}`}>{t("gov.standards.note")}</p>
           </AnimatedSection>
 
           <StaggerContainer className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 max-w-5xl mx-auto" staggerDelay={0.08}>
@@ -178,37 +174,22 @@ export default function GovernAI() {
         </div>
       </section>
 
-      {/* ── PRICING ── */}
+      {/* ── ACCESS ── */}
       <section className="py-24 md:py-32" style={{ background: bg1 }}>
         <div className="container">
-          <AnimatedSection className="text-center mb-16">
-            <h2 className={`font-display font-bold text-3xl md:text-4xl mb-4 ${textPrimary}`}>{t("gov.pricing.title")}</h2>
-            <p className={`text-lg ${textSecondary}`}>{t("gov.pricing.desc")}</p>
+          <AnimatedSection className="max-w-3xl mx-auto">
+            <div className="glass-card p-8 md:p-12 text-center" style={{ background: isDark ? 'rgba(2,6,23,0.9)' : 'rgba(255,255,255,0.9)', border: isDark ? '1px solid rgba(43,120,214,0.3)' : '1px solid rgba(43,120,214,0.15)' }}>
+              <h2 className={`font-display font-bold text-3xl md:text-4xl mb-4 ${textPrimary}`}>
+                {t("gov.access.title1")}{" "}
+                <span style={gradientStyle}>{t("gov.access.title2")}</span>
+              </h2>
+              <p className={`text-lg mb-8 ${textSecondary}`}>{t("gov.access.desc")}</p>
+              <Link href="/contact" className="px-8 py-3.5 rounded-lg font-display font-semibold text-sm inline-block text-white"
+                style={{ background: 'linear-gradient(135deg, #2563EB, #0E48B8)' }}>
+                {t("pl.pricing.contact")}
+              </Link>
+            </div>
           </AnimatedSection>
-
-          <StaggerContainer className="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-5xl mx-auto" staggerDelay={0.12}>
-            {plans.map((plan) => (
-              <StaggerItem key={plan.name}>
-                <div className={`glass-card p-8 text-center h-full flex flex-col ${
-                  plan.highlighted ? "border-[#2B78D6]/40 shadow-[0_0_40px_rgba(43,120,214,0.1)]" : ""
-                }`} style={{ background: isDark ? 'rgba(2,6,23,0.9)' : 'rgba(255,255,255,0.9)', border: isDark ? '1px solid rgba(43,120,214,0.3)' : '1px solid rgba(43,120,214,0.15)' }}>
-                  {plan.highlighted && (
-                    <span className="font-mono-brand text-[10px] tracking-wider text-[#2B78D6] bg-[#2B78D6]/10 px-3 py-1 rounded-md self-center mb-4 border border-[#2B78D6]/20">
-                      {t("pl.pricing.recommended")}
-                    </span>
-                  )}
-                  <h3 className={`font-display font-bold text-xl mb-2 ${textPrimary}`}>{plan.name}</h3>
-                  <p className={`text-sm mb-6 ${textSecondary}`}>{plan.desc}</p>
-                  <p className="font-display font-semibold text-[#2B78D6] text-lg mt-auto mb-6">{plan.price}</p>
-                  <Link href="/contact" className={`px-6 py-3 rounded-lg font-display font-semibold text-sm block ${
-                    plan.highlighted ? "text-white" : "border border-[#2B78D6]/40 text-[#2B78D6] hover:bg-[#2B78D6]/10 transition-colors"
-                  }`} style={plan.highlighted ? { background: 'linear-gradient(135deg, #2563EB, #0E48B8)' } : {}}>
-                    {t("pl.pricing.contact")}
-                  </Link>
-                </div>
-              </StaggerItem>
-            ))}
-          </StaggerContainer>
         </div>
       </section>
     </div>
