@@ -19,7 +19,6 @@ import { useTheme } from "@/contexts/ThemeContext";
 import { useLanguage } from "@/contexts/LanguageContext";
 
 const POWERLEAVE_LOGO = "/products/powerleave.svg";
-const GOVERNAI_LOGO = "https://files.manuscdn.com/user_upload_by_module/session_file/106888006/BUWqAlpijMFoFFyR.png";
 
 const prefersReducedMotion = () =>
   typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -202,7 +201,7 @@ export default function Home() {
       stack: ["FastAPI", "React", "MongoDB", "GPT"],
       logo: "/products/govern-ai.svg",
       logoAlt: "GOVERN.AI",
-      fallback: <img src={GOVERNAI_LOGO} alt="GOVERN.AI" className="h-12 w-auto max-w-full object-contain rounded-lg" />,
+      fallback: <span className="font-display font-bold text-xl">GOVERN.AI</span>,
     },
     {
       href: "/antheralearn",
@@ -309,10 +308,9 @@ export default function Home() {
             </h2>
           </Reveal>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8 max-w-4xl mx-auto">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-2xl mx-auto">
             {[
               { value: "33", suffix: "+", label: t("home.stats.stat1") },
-              { value: "25", suffix: "/25", label: t("home.stats.stat2") },
               { value: "6", suffix: "", label: t("home.stats.stat3") },
             ].map((stat, i) => (
               <Reveal key={stat.label} index={i}>
