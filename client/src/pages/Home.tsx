@@ -339,6 +339,7 @@ export default function Home() {
               </Reveal>
             ))}
           </div>
+          <p className={`mt-6 text-center text-sm max-w-2xl mx-auto ${textSecondary}`}>{t("gov.standards.note")}</p>
         </div>
       </section>
 
